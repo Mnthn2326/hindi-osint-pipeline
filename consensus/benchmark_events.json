@@ -1,0 +1,139 @@
+[
+  {
+    "event_id": 1,
+    "entity": "Reserve Bank of India",
+    "ground_truth_consensus": "neutral",
+    "ground_truth_signed": 0.0,
+    "sources": [
+      {"outlet": "bbc.com", "label": "neutral", "confidence": 0.88},
+      {"outlet": "amarujala.com", "label": "neutral", "confidence": 0.84},
+      {"outlet": "news18.com", "label": "neutral", "confidence": 0.80},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.96}
+    ]
+  },
+  {
+    "event_id": 2,
+    "entity": "Banking Sector",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.85,
+    "sources": [
+      {"outlet": "bbc.com", "label": "positive", "confidence": 0.86},
+      {"outlet": "amarujala.com", "label": "positive", "confidence": 0.82},
+      {"outlet": "aajtak.in", "label": "positive", "confidence": 0.79},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.95}
+    ]
+  },
+  {
+    "event_id": 3,
+    "entity": "Nifty 50",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.85,
+    "sources": [
+      {"outlet": "bbc.com", "label": "positive", "confidence": 0.85},
+      {"outlet": "news18.com", "label": "positive", "confidence": 0.83},
+      {"outlet": "aajtak.in", "label": "neutral", "confidence": 0.65},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.97}
+    ]
+  },
+  {
+    "event_id": 4,
+    "entity": "USD/INR",
+    "ground_truth_consensus": "negative",
+    "ground_truth_signed": -0.80,
+    "sources": [
+      {"outlet": "bbc.com", "label": "negative", "confidence": 0.81},
+      {"outlet": "amarujala.com", "label": "negative", "confidence": 0.78},
+      {"outlet": "news18.com", "label": "negative", "confidence": 0.76},
+      {"outlet": "clickbait-spin.example.com", "label": "positive", "confidence": 0.94}
+    ]
+  },
+  {
+    "event_id": 5,
+    "entity": "Farmers",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.85,
+    "sources": [
+      {"outlet": "amarujala.com", "label": "positive", "confidence": 0.87},
+      {"outlet": "aajtak.in", "label": "positive", "confidence": 0.84},
+      {"outlet": "news18.com", "label": "positive", "confidence": 0.81},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.96}
+    ]
+  },
+  {
+    "event_id": 6,
+    "entity": "Reserve Bank of India",
+    "ground_truth_consensus": "neutral",
+    "ground_truth_signed": 0.0,
+    "sources": [
+      {"outlet": "bbc.com", "label": "neutral", "confidence": 0.90},
+      {"outlet": "aajtak.in", "label": "neutral", "confidence": 0.82},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.98}
+    ]
+  },
+  {
+    "event_id": 7,
+    "entity": "Nifty 50",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.85,
+    "sources": [
+      {"outlet": "bbc.com", "label": "positive", "confidence": 0.89},
+      {"outlet": "amarujala.com", "label": "neutral", "confidence": 0.62},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.95}
+    ]
+  },
+  {
+    "event_id": 8,
+    "entity": "Banking Sector",
+    "ground_truth_consensus": "negative",
+    "ground_truth_signed": -0.80,
+    "sources": [
+      {"outlet": "bbc.com", "label": "negative", "confidence": 0.84},
+      {"outlet": "news18.com", "label": "negative", "confidence": 0.81},
+      {"outlet": "clickbait-spin.example.com", "label": "positive", "confidence": 0.92}
+    ]
+  },
+  {
+    "event_id": 9,
+    "entity": "USD/INR",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.80,
+    "sources": [
+      {"outlet": "amarujala.com", "label": "positive", "confidence": 0.83},
+      {"outlet": "aajtak.in", "label": "neutral", "confidence": 0.58},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.99}
+    ]
+  },
+  {
+    "event_id": 10,
+    "entity": "Reserve Bank of India",
+    "ground_truth_consensus": "positive",
+    "ground_truth_signed": 0.85,
+    "sources": [
+      {"outlet": "bbc.com", "label": "positive", "confidence": 0.91},
+      {"outlet": "news18.com", "label": "positive", "confidence": 0.86},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.97}
+    ]
+  },
+  {
+    "event_id": 11,
+    "entity": "Farmers",
+    "ground_truth_consensus": "neutral",
+    "ground_truth_signed": 0.0,
+    "sources": [
+      {"outlet": "bbc.com", "label": "neutral", "confidence": 0.85},
+      {"outlet": "amarujala.com", "label": "neutral", "confidence": 0.82},
+      {"outlet": "clickbait-spin.example.com", "label": "negative", "confidence": 0.96}
+    ]
+  },
+  {
+    "event_id": 12,
+    "entity": "Nifty 50",
+    "ground_truth_consensus": "mixed",
+    "ground_truth_signed": 0.0,
+    "sources": [
+      {"outlet": "bbc.com", "label": "positive", "confidence": 0.82},
+      {"outlet": "amarujala.com", "label": "negative", "confidence": 0.80},
+      {"outlet": "news18.com", "label": "neutral", "confidence": 0.78}
+    ]
+  }
+]

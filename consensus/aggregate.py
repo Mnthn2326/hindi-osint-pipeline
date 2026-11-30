@@ -186,7 +186,8 @@ def update_source_trust(
     alpha: float = EMA_ALPHA,
 ) -> float:
     """Update outlet trust score via Exponential Moving Average of consensus proximity."""
-    alignment = max(0.0, min(1.0, 1.0 - (float(deviation) / 2.0)))
+    # Deviation >= 1.0 (e.g. opposite polarity or extreme claim on neutral) yields 0.0 alignment
+    alignment = max(0.0, min(1.0, 1.0 - float(deviation)))
     updated = (1.0 - alpha) * float(prev_trust) + alpha * alignment
     return max(0.0, min(1.0, updated))
 
