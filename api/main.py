@@ -9,6 +9,16 @@ from pydantic import BaseModel
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
 
+from consensus.aggregate import (
+    DEFAULT_TRUST,
+    TRUST_BLOCK_THRESHOLD,
+    compute_branch_deviation,
+    compute_narrative_drift,
+    compute_sacred_consensus,
+    compute_situation_criticality,
+    is_outlier_branch,
+    signed_impact,
+)
 from db.models import (
     Entity,
     Event,
@@ -18,6 +28,7 @@ from db.models import (
     SessionLocal,
     SourceProfile,
 )
+from impact.evidence import extract_evidence_sentence
 from ingestion.news_rss import extract_outlet
 
 app = FastAPI(title="Hindi OSINT Entity Impact API")
@@ -41,6 +52,7 @@ class ImpactSourceOut(BaseModel):
     impact_label: str
     confidence: float
     source_text: str
+    evidence_sentence: str = ""
     published_at: Optional[datetime] = None
 
 
@@ -67,6 +79,45 @@ class SourceProfileOut(BaseModel):
     total_claims: int
     drift_incidents: int
     last_updated: datetime
+
+
+class EntitySummaryOut(BaseModel):
+    entity_id: int
+    canonical_name: str
+    entity_type: str
+
+
+class DriftSourcePointOut(BaseModel):
+    outlet: str
+    source_status: str
+    impact_label: str
+    confidence: float
+    signed_score: float
+    deviation: float
+    is_outlier: bool
+    evidence_sentence: str
+
+
+class DriftPointOut(BaseModel):
+    event_id: int
+    timestamp: datetime
+    representative_text: str
+    raw_score: float
+    sacred_score: float
+    consensus_label: str
+    disagreement_score: float
+    sources: List[DriftSourcePointOut]
+
+
+class EntityDriftOut(BaseModel):
+    entity_id: int
+    canonical_name: str
+    entity_type: str
+    latest_drift: float
+    criticality_score: float
+    criticality_status: str
+    outlier_count: int
+    timeline: List[DriftPointOut]
 
 
 @app.get("/events", response_model=List[EventOut])
@@ -108,16 +159,19 @@ def get_event_impacts(event_id: int, db: Session = Depends(get_db)):
 
     for c in consensus_rows:
         entity = c.entity
+        aliases = [entity.canonical_name] + (entity.aliases or [])
         impacts = impacts_by_entity.get(c.entity_id, [])
 
         sources_out = []
         for imp, text, published_at in impacts:
+            clean_txt = text or ""
             sources_out.append({
                 "source_id": imp.source_id,
                 "outlet": extract_outlet(imp.source_id),
                 "impact_label": imp.impact_label.name,
                 "confidence": imp.confidence,
-                "source_text": text or "",
+                "source_text": clean_txt,
+                "evidence_sentence": extract_evidence_sentence(clean_txt, aliases),
                 "published_at": published_at,
             })
 
@@ -157,3 +211,160 @@ def list_sources(db: Session = Depends(get_db)):
         }
         for p in profiles
     ]
+
+
+@app.get("/entities", response_model=List[EntitySummaryOut])
+def list_entities(db: Session = Depends(get_db)):
+    """List entities that appear in at least one event consensus record."""
+    entities = (
+        db.query(Entity)
+        .join(EventEntityConsensus, EventEntityConsensus.entity_id == Entity.entity_id)
+        .distinct()
+        .order_by(Entity.canonical_name)
+        .all()
+    )
+    return [
+        {
+            "entity_id": e.entity_id,
+            "canonical_name": e.canonical_name,
+            "entity_type": e.entity_type,
+        }
+        for e in entities
+    ]
+
+
+@app.get("/entities/{entity_id}/drift", response_model=EntityDriftOut)
+def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
+    """Compute Sacred vs. Unpruned narrative drift timeline and criticality for an entity."""
+    entity = db.query(Entity).filter(Entity.entity_id == entity_id).first()
+    if not entity:
+        raise HTTPException(status_code=404, detail="Entity not found")
+
+    rows = (
+        db.query(EventEntityImpact, Event, RawPost.cleaned_text, RawPost.published_at)
+        .join(Event, Event.event_id == EventEntityImpact.event_id)
+        .outerjoin(RawPost, EventEntityImpact.source_id == RawPost.source_id)
+        .filter(EventEntityImpact.entity_id == entity_id)
+        .all()
+    )
+
+    if not rows:
+        return {
+            "entity_id": entity.entity_id,
+            "canonical_name": entity.canonical_name,
+            "entity_type": entity.entity_type,
+            "latest_drift": 0.0,
+            "criticality_score": 0.0,
+            "criticality_status": "STABLE",
+            "outlier_count": 0,
+            "timeline": [],
+        }
+
+    profiles = {p.outlet: p for p in db.query(SourceProfile).all()}
+    aliases = [entity.canonical_name] + (entity.aliases or [])
+
+    grouped = defaultdict(list)
+    event_meta = {}
+    for imp, event, cleaned_text, published_at in rows:
+        ts = published_at or event.created_at
+        grouped[event.event_id].append((imp, cleaned_text or "", ts))
+        if event.event_id not in event_meta:
+            event_meta[event.event_id] = (event.representative_text, ts)
+        elif ts < event_meta[event.event_id][1]:
+            event_meta[event.event_id] = (event.representative_text, ts)
+
+    ordered_event_ids = sorted(grouped.keys(), key=lambda eid: (event_meta[eid][1], eid))
+
+    timeline = []
+    sacred_series = []
+    outlier_count = 0
+
+    for eid in ordered_event_ids:
+        rep_text, event_ts = event_meta[eid]
+        items = grouped[eid]
+        labels = [imp.impact_label.name for imp, _, _ in items]
+        confs = [imp.confidence if imp.confidence is not None else 0.5 for imp, _, _ in items]
+        outlets = [extract_outlet(imp.source_id) for imp, _, _ in items]
+
+        weights = []
+        statuses = []
+        for outlet in outlets:
+            prof = profiles.get(outlet)
+            trust = prof.trust_score if prof else DEFAULT_TRUST
+            status = prof.status if prof else "watchlist"
+            statuses.append(status)
+            weights.append(0.0 if (status == "blocked" or trust < TRUST_BLOCK_THRESHOLD) else trust)
+
+        raw_score = sum(signed_impact(l, c) for l, c in zip(labels, confs)) / len(labels)
+        consensus_label, sacred_score, disagreement = compute_sacred_consensus(
+            labels, confs, weights=weights
+        )
+        sacred_series.append(sacred_score)
+
+        distinct_outlets = len(set(outlets))
+        source_points = []
+        for (imp, txt, _), outlet, status, lbl, conf in zip(items, outlets, statuses, labels, confs):
+            s_score = signed_impact(lbl, conf)
+            dev = compute_branch_deviation(s_score, sacred_score)
+            outlier = status == "blocked" or is_outlier_branch(dev, distinct_outlets)
+            if outlier:
+                outlier_count += 1
+            source_points.append({
+                "outlet": outlet,
+                "source_status": status,
+                "impact_label": lbl,
+                "confidence": conf,
+                "signed_score": s_score,
+                "deviation": dev,
+                "is_outlier": outlier,
+                "evidence_sentence": extract_evidence_sentence(txt, aliases),
+            })
+
+        timeline.append({
+            "event_id": eid,
+            "timestamp": event_ts,
+            "representative_text": rep_text,
+            "raw_score": raw_score,
+            "sacred_score": sacred_score,
+            "consensus_label": consensus_label,
+            "disagreement_score": disagreement,
+            "sources": source_points,
+        })
+
+    latest_drift = compute_narrative_drift(sacred_series)
+    latest_point = timeline[-1]
+    latest_event_id = latest_point["event_id"]
+
+    # Cross-entity spillover in the latest event
+    other_consensus = (
+        db.query(EventEntityConsensus)
+        .filter(
+            EventEntityConsensus.event_id == latest_event_id,
+            EventEntityConsensus.entity_id != entity_id,
+        )
+        .all()
+    )
+    if other_consensus:
+        neg_others = sum(1 for c in other_consensus if c.consensus_label == "negative")
+        spillover_ratio = neg_others / len(other_consensus)
+    else:
+        spillover_ratio = 0.0
+
+    neg_severity = max(0.0, -latest_point["sacred_score"])
+    crit_score, crit_status = compute_situation_criticality(
+        neg_severity=neg_severity,
+        drift_velocity=latest_drift,
+        spillover_ratio=spillover_ratio,
+        disagreement=latest_point["disagreement_score"],
+    )
+
+    return {
+        "entity_id": entity.entity_id,
+        "canonical_name": entity.canonical_name,
+        "entity_type": entity.entity_type,
+        "latest_drift": latest_drift,
+        "criticality_score": crit_score,
+        "criticality_status": crit_status,
+        "outlier_count": outlier_count,
+        "timeline": timeline,
+    }
