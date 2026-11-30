@@ -32,6 +32,34 @@ STATUS_COLORS = {
 st.set_page_config(page_title="Hindi OSINT Entity Impact Dashboard", layout="wide")
 st.title("Hindi OSINT Entity Impact Dashboard")
 
+with st.sidebar:
+    st.header("Automation")
+    p_status = None
+    try:
+        r_stat = requests.get(f"{API_URL}/pipeline/status", timeout=3)
+        if r_stat.ok:
+            p_status = r_stat.json()
+    except Exception:
+        p_status = None
+
+    if p_status:
+        st.caption(f"Pipeline state: `{p_status.get('state', 'unknown').upper()}`")
+
+    c_run, c_ref = st.columns(2)
+    with c_run:
+        if st.button("Run Pipeline"):
+            try:
+                res = requests.post(f"{API_URL}/pipeline/run", timeout=5)
+                res.raise_for_status()
+                st.success("Pipeline triggered!")
+            except Exception as exc:
+                st.error(f"Trigger failed: {exc}")
+    with c_ref:
+        if st.button("Refresh"):
+            st.cache_data.clear()
+            st.rerun()
+    st.markdown("---")
+
 
 @st.cache_data(ttl=10)
 def fetch_json(path: str):
@@ -239,3 +267,26 @@ with tab_sources:
             ]
         )
         st.dataframe(df_sources, use_container_width=True)
+
+        st.markdown("---")
+        st.subheader("Manual Source Governance Override")
+        ov_c1, ov_c2, ov_c3 = st.columns([2, 2, 1])
+        with ov_c1:
+            target_outlet = st.selectbox("Select outlet:", [s["outlet"] for s in sources])
+        with ov_c2:
+            target_status = st.selectbox("Set governance status:", ["authenticated", "watchlist", "blocked"])
+        with ov_c3:
+            st.markdown("<br/>", unsafe_allow_html=True)
+            if st.button("Apply"):
+                try:
+                    resp = requests.post(
+                        f"{API_URL}/sources/{target_outlet}/status",
+                        json={"status": target_status},
+                        timeout=5,
+                    )
+                    resp.raise_for_status()
+                    st.cache_data.clear()
+                    st.success(f"Updated {target_outlet} -> {target_status.upper()}")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Update failed: {exc}")

@@ -2,9 +2,10 @@
 
 from collections import defaultdict
 from datetime import datetime
-from typing import List, Optional
+from threading import Lock
+from typing import Dict, List, Optional
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
@@ -118,6 +119,27 @@ class EntityDriftOut(BaseModel):
     criticality_status: str
     outlier_count: int
     timeline: List[DriftPointOut]
+
+
+class SourceStatusUpdateIn(BaseModel):
+    status: str
+
+
+class PipelineStatusOut(BaseModel):
+    state: str
+    last_started_at: Optional[datetime] = None
+    last_finished_at: Optional[datetime] = None
+    last_error: Optional[str] = None
+
+
+_VALID_SOURCE_STATUSES = {"authenticated", "watchlist", "blocked"}
+_pipeline_lock = Lock()
+_pipeline_state: Dict[str, Optional[object]] = {
+    "state": "idle",
+    "last_started_at": None,
+    "last_finished_at": None,
+    "last_error": None,
+}
 
 
 @app.get("/events", response_model=List[EventOut])
@@ -368,3 +390,73 @@ def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
         "outlier_count": outlier_count,
         "timeline": timeline,
     }
+
+
+@app.post("/sources/{outlet}/status", response_model=SourceProfileOut)
+def update_source_status(
+    outlet: str,
+    body: SourceStatusUpdateIn,
+    db: Session = Depends(get_db),
+):
+    """Manually override an outlet's governance status (authenticated/watchlist/blocked)."""
+    new_status = body.status.strip().lower()
+    if new_status not in _VALID_SOURCE_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid status '{body.status}'. Must be one of {sorted(_VALID_SOURCE_STATUSES)}.",
+        )
+
+    profile = db.query(SourceProfile).filter(SourceProfile.outlet == outlet).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"Source '{outlet}' not found")
+
+    profile.status = new_status
+    profile.last_updated = datetime.utcnow()
+    db.commit()
+
+    return {
+        "outlet": profile.outlet,
+        "trust_score": profile.trust_score,
+        "status": profile.status,
+        "total_claims": profile.total_claims,
+        "drift_incidents": profile.drift_incidents,
+        "last_updated": profile.last_updated,
+    }
+
+
+def _run_pipeline_task() -> None:
+    from pipeline_runner import run_once
+
+    try:
+        run_once()
+        with _pipeline_lock:
+            _pipeline_state["state"] = "completed"
+            _pipeline_state["last_finished_at"] = datetime.utcnow()
+            _pipeline_state["last_error"] = None
+    except Exception as exc:
+        with _pipeline_lock:
+            _pipeline_state["state"] = "failed"
+            _pipeline_state["last_finished_at"] = datetime.utcnow()
+            _pipeline_state["last_error"] = str(exc)
+
+
+@app.get("/pipeline/status", response_model=PipelineStatusOut)
+def get_pipeline_status():
+    """Return current status of background automated pipeline runs."""
+    with _pipeline_lock:
+        return dict(_pipeline_state)
+
+
+@app.post("/pipeline/run", response_model=PipelineStatusOut)
+def trigger_pipeline_run(background_tasks: BackgroundTasks):
+    """Trigger an end-to-end pipeline run in the background."""
+    with _pipeline_lock:
+        if _pipeline_state["state"] == "running":
+            return dict(_pipeline_state)
+        _pipeline_state["state"] = "running"
+        _pipeline_state["last_started_at"] = datetime.utcnow()
+        _pipeline_state["last_error"] = None
+
+    background_tasks.add_task(_run_pipeline_task)
+    with _pipeline_lock:
+        return dict(_pipeline_state)

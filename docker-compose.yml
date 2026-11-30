@@ -19,10 +19,57 @@ services:
       timeout: 5s
       retries: 5
 
-  # ---------------------------------------------------------------
-  # API and Dashboard deployment via Docker is deferred to a future phase
-  # per docs/implementation_plan.md (MVP uses local virtualenv execution).
-  # ---------------------------------------------------------------
+  # Full 24/7 automated deployment stack:
+  # Run with: docker-compose --profile full up -d --build
+  api:
+    build: .
+    container_name: osint_api
+    profiles: ["full"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dashboard:
+    build: .
+    container_name: osint_dashboard
+    profiles: ["full"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      API_URL: http://api:8000
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+  worker:
+    build: .
+    container_name: osint_worker
+    profiles: ["full"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    command: python -m pipeline_runner --interval-minutes 120
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:
+  hf_cache:

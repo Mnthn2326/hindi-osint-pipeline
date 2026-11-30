@@ -6,7 +6,15 @@ from types import SimpleNamespace
 
 from fastapi import HTTPException
 
-from api.main import get_entity_drift, get_event_impacts, list_entities, list_sources
+from api.main import (
+    SourceStatusUpdateIn,
+    get_entity_drift,
+    get_event_impacts,
+    get_pipeline_status,
+    list_entities,
+    list_sources,
+    update_source_status,
+)
 from db.models import Entity, Event, EventEntityConsensus, EventEntityImpact, ImpactLabel, SourceProfile
 
 
@@ -42,10 +50,14 @@ class _FakeQuery:
 class _FakeDB:
     def __init__(self, responses):
         self._responses = responses
+        self.committed = False
 
     def query(self, *entities):
         first_entity = entities[0]
         return _FakeQuery(self._responses.get(first_entity, []))
+
+    def commit(self):
+        self.committed = True
 
 
 class TestApiMain(unittest.TestCase):
@@ -166,6 +178,28 @@ class TestApiMain(unittest.TestCase):
         self.assertLess(res["timeline"][1]["raw_score"], res["timeline"][1]["sacred_score"])
         self.assertEqual(res["outlier_count"], 1)
         self.assertEqual(res["criticality_status"], "IMPROVING")
+
+    def test_update_source_status_and_pipeline_status(self):
+        ts = datetime(2026, 11, 30, 12, 0, 0)
+        profile = SimpleNamespace(
+            outlet="bbc.com",
+            trust_score=0.80,
+            status="authenticated",
+            total_claims=10,
+            drift_incidents=0,
+            last_updated=ts,
+        )
+        db = _FakeDB({SourceProfile: [profile]})
+        res = update_source_status("bbc.com", SourceStatusUpdateIn(status="blocked"), db=db)
+        self.assertTrue(db.committed)
+        self.assertEqual(res["status"], "blocked")
+
+        with self.assertRaises(HTTPException) as ctx:
+            update_source_status("bbc.com", SourceStatusUpdateIn(status="invalid"), db=db)
+        self.assertEqual(ctx.exception.status_code, 400)
+
+        p_stat = get_pipeline_status()
+        self.assertIn(p_stat["state"], {"idle", "running", "completed", "failed"})
 
 
 if __name__ == "__main__":
