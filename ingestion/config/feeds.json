@@ -1,5 +1,9 @@
 [
   "https://www.amarujala.com/rss/breaking-news.xml",
   "https://hindi.news18.com/rss/khabar/nation/nation.xml",
-  "https://www.bbc.com/hindi/index.xml"
+  "https://www.bbc.com/hindi/index.xml",
+  "https://www.aajtak.in/rssfeeds/?id=home",
+  "https://www.abplive.com/news/india/feed",
+  "https://navbharattimes.indiatimes.com/rssfeedsdefault.cms",
+  "https://feeds.feedburner.com/ndtvkhabar-latest"
 ]
