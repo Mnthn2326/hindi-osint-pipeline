@@ -13,7 +13,6 @@ Usage:
 """
 
 import argparse
-import hashlib
 import json
 import logging
 import os
@@ -21,12 +20,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
 
 import feedparser
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from db.models import RawPost, SessionLocal, SourceProfile
+from ingestion.common import compute_content_hash as _compute_hash
+from ingestion.common import extract_outlet, insert_entries
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,25 +35,6 @@ logger = logging.getLogger(__name__)
 # Retry config per rules.md §3: max 3 attempts with backoff
 MAX_RETRIES: int = 3
 BACKOFF_BASE: float = 2.0
-
-
-def _compute_hash(title: str, link: str) -> str:
-    """SHA-256 hash of title+link for content-based dedup."""
-    payload = f"{title}|{link}"
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-
-def extract_outlet(source_id: str) -> str:
-    """Extract normalized outlet domain from a source URL or identifier."""
-    if not source_id:
-        return "unknown"
-    parsed = urlparse(source_id.strip())
-    host = parsed.netloc.lower()
-    if not host:
-        return "unknown"
-    if host.startswith("www."):
-        host = host[4:]
-    return host
 
 
 def _parse_published(entry: Dict[str, Any]) -> Optional[datetime]:
@@ -127,94 +106,34 @@ def fetch_feed(url: str) -> Optional[feedparser.FeedParserDict]:
     return None
 
 
-def ingest_feed(url: str) -> Dict[str, int]:
+def ingest_feed(url: str, source_type: str = "news") -> Dict[str, int]:
     """Ingest a single RSS feed URL into raw_posts.
 
     Returns counts: {'inserted': N, 'skipped': M, 'errors': E}
     """
-    stats: Dict[str, int] = {"inserted": 0, "skipped": 0, "errors": 0}
-
     feed = fetch_feed(url)
     if feed is None:
         logger.error("Skipping feed %s — all fetch attempts failed.", url)
-        return stats
+        return {"inserted": 0, "skipped": 0, "errors": 0}
 
     logger.info("Processing %d entries from %s", len(feed.entries), url)
 
-    session = SessionLocal()
-    try:
-        feed_outlet = extract_outlet(url)
-        post_status = "pending"
-        try:
-            profile = (
-                session.query(SourceProfile)
-                .filter(SourceProfile.outlet == feed_outlet)
-                .first()
-            )
-            if profile and profile.status == "blocked":
-                logger.warning(
-                    "Outlet %s is BLOCKED/QUARANTINED — ingesting posts as status='quarantined'.",
-                    feed_outlet,
-                )
-                post_status = "quarantined"
-        except SQLAlchemyError as exc:
-            # Allow ingestion to continue if source_profiles table isn't migrated yet
-            session.rollback()
-            logger.debug("Skipping source_profiles check: %s", exc)
-
-        for entry in feed.entries:
-            title = (entry.get("title") or "").strip()
-            link = (entry.get("link") or "").strip()
-
-            if not title and not link:
-                logger.debug("Skipping entry with no title and no link.")
-                stats["errors"] += 1
-                continue
-
-            content_hash = _compute_hash(title, link)
-
-            # Idempotency check: skip if hash already exists (rules.md §2)
-            existing = (
-                session.query(RawPost.post_id)
-                .filter(RawPost.content_hash == content_hash)
-                .first()
-            )
-            if existing:
-                logger.debug("Duplicate skipped: %s", title[:60])
-                stats["skipped"] += 1
-                continue
-
-            raw_text = _build_raw_text(entry)
-            if not raw_text:
-                logger.debug("Skipping entry with empty raw_text: %s", link)
-                stats["errors"] += 1
-                continue
-
-            post = RawPost(
-                source_id=link or content_hash,
-                source_type="news",
-                raw_text=raw_text,
-                status=post_status,
-                published_at=_parse_published(entry),
-                content_hash=content_hash,
-            )
-            session.add(post)
-            stats["inserted"] += 1
-
-        # Batch commit per rules.md §3
-        session.commit()
-        logger.info(
-            "Feed %s — inserted: %d, skipped (dups): %d, errors: %d",
-            url, stats["inserted"], stats["skipped"], stats["errors"],
+    normalized: List[Dict[str, Any]] = []
+    for entry in feed.entries:
+        normalized.append(
+            {
+                "title": (entry.get("title") or "").strip(),
+                "link": (entry.get("link") or "").strip(),
+                "raw_text": _build_raw_text(entry),
+                "published_at": _parse_published(entry),
+            }
         )
-    except (IntegrityError, SQLAlchemyError) as exc:
-        session.rollback()
-        logger.error("DB error during batch insert for %s: %s", url, exc)
-        stats["errors"] += stats["inserted"]
-        stats["inserted"] = 0
-    finally:
-        session.close()
 
+    stats = insert_entries(normalized, source_type=source_type, default_outlet=extract_outlet(url))
+    logger.info(
+        "Feed %s — inserted: %d, skipped (dups): %d, errors: %d",
+        url, stats["inserted"], stats["skipped"], stats["errors"],
+    )
     return stats
 
 
@@ -240,6 +159,11 @@ def main() -> None:
         default=os.path.join("ingestion", "config", "feeds.json"),
         help="Path to JSON file containing RSS feed URLs (default: ingestion/config/feeds.json)",
     )
+    parser.add_argument(
+        "--source-type",
+        default="news",
+        help="Value for raw_posts.source_type (e.g. news, official_blog)",
+    )
     args = parser.parse_args()
 
     urls = load_feed_urls(args.config)
@@ -247,7 +171,7 @@ def main() -> None:
 
     totals: Dict[str, int] = {"inserted": 0, "skipped": 0, "errors": 0}
     for url in urls:
-        stats = ingest_feed(url)
+        stats = ingest_feed(url, source_type=args.source_type)
         for key in totals:
             totals[key] += stats[key]
 
