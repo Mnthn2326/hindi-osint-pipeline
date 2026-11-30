@@ -33,12 +33,13 @@ The system operates as a sequence of idempotent batch jobs:
 5. **Impact Classification (`impact/classify.py`)**
    - Runs Zero-Shot NLI via `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`.
    - Classifies the semantic impact of the event on each extracted entity (सकारात्मक / नकारात्मक / तटस्थ).
-6. **Consensus Aggregation (`consensus/aggregate.py`)**
-   - Aggregates labels across all sources reporting on the same event.
+6. **Consensus, Narrative Drift & Source Quarantine (`consensus/aggregate.py`)**
+   - Aggregates labels across all sources reporting on the same event using trust-weighted **Sacred Consensus**.
    - Calculates a normalized Shannon Entropy **Disagreement Score** (0 = full agreement, 1 = perfectly split opinions).
+   - Tracks **Temporal Narrative Drift**, **Situation Criticality Index**, and updates per-outlet EMA trust scores in `source_profiles` (`authenticated` / `watchlist` / `blocked`).
 7. **Serving (`api/main.py` & `dashboard/app.py`)**
-   - **FastAPI** serves the aggregated metrics.
-   - **Streamlit** dashboard provides a UI to explore events, affected entities, per-source impact, and consensus tracking.
+   - **FastAPI** serves event impacts, sentence-level evidence, `/entities/{entity_id}/drift`, and `/sources`.
+   - **Streamlit** dashboard provides 3 tabs: **Event Impact & Evidence**, **Narrative Drift & Criticality**, and **Source Credibility & Quarantine**.
 
 ---
 
@@ -106,11 +107,19 @@ python -m consensus.aggregate
 
 *(Note: The first time you run embedding, NER, or classification, HuggingFace will download the respective ML models to your local cache. Subsequent runs will be much faster.)*
 
-### Running Unit Tests
+### Running Unit Tests & Ablation Benchmark
 
-The codebase includes fast, deterministic, model-free unit tests:
+The codebase includes fast, deterministic, model-free unit tests and an offline ablation benchmark:
 ```bash
 python -m unittest discover -s . -p "test_*.py"
+python -m consensus.evaluate_ablation
+```
+
+### Instant Demo Seeder (Offline Fallback)
+
+To populate Postgres with 6 multi-day Hindi OSINT events (including an outlier spin outlet for demonstrating drift pruning and auto-quarantine):
+```bash
+python -m db.demo_seed
 ```
 
 ---

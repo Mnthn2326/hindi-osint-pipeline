@@ -81,12 +81,12 @@ before the previous one's checkboxes are all confirmed.
 
 ## Phase 9 — Demo readiness
 
-- [ ] 2-3 demo events finalized and their full pipeline output reviewed once more
-      end to end
-- [ ] Fallback prepared: cached output / screenshots in case live run fails during
-      review
+- [x] 2-3 demo events finalized and their full pipeline output reviewed once more
+      end to end (`db/demo_seed.py` provides 6 multi-day events)
+- [x] Fallback prepared: deterministic demo seeder (`python -m db.demo_seed`) &
+      offline ablation benchmark (`python -m consensus.evaluate_ablation`)
 - [ ] Team walkthrough rehearsed: raw posts -> event -> entities -> per-source
-      labels -> consensus + disagreement -> dashboard
+      labels -> consensus + disagreement -> drift & quarantine -> dashboard
 
 ## Explicitly not in this plan (future phases)
 
