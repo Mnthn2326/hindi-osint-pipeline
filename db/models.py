@@ -194,3 +194,17 @@ class EventEntityConsensus(Base):
     __table_args__ = (
         UniqueConstraint("event_id", "entity_id", name="uq_event_entity_consensus"),
     )
+
+
+# ── 8. source_profiles ────────────────────────────────────────────
+class SourceProfile(Base):
+    """Tracks per-outlet credibility over time for adaptive source quarantine."""
+
+    __tablename__ = "source_profiles"
+
+    outlet: str = Column(String, primary_key=True)
+    trust_score: float = Column(Float, nullable=False, default=0.5)
+    status: str = Column(String, nullable=False, default="watchlist", index=True)
+    total_claims: int = Column(Integer, nullable=False, default=0)
+    drift_incidents: int = Column(Integer, nullable=False, default=0)
+    last_updated: datetime = Column(DateTime, nullable=False, default=datetime.utcnow)

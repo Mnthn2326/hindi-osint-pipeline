@@ -3,7 +3,7 @@
 import unittest
 from datetime import datetime
 
-from ingestion.news_rss import _compute_hash, _build_raw_text, _parse_published
+from ingestion.news_rss import _compute_hash, _build_raw_text, _parse_published, extract_outlet
 
 
 class TestNewsRSS(unittest.TestCase):
@@ -61,6 +61,14 @@ class TestNewsRSS(unittest.TestCase):
         
         # Invalid format (graceful handling)
         self.assertIsNone(_parse_published({"published_parsed": "invalid"}))
+
+    def test_extract_outlet(self):
+        """Test normalized outlet domain extraction from URLs."""
+        self.assertEqual(extract_outlet("https://www.bbc.com/hindi/index.xml"), "bbc.com")
+        self.assertEqual(extract_outlet("https://www.amarujala.com/rss/breaking-news.xml"), "amarujala.com")
+        self.assertEqual(extract_outlet("https://hindi.news18.com/rss/khabar/nation/nation.xml"), "hindi.news18.com")
+        self.assertEqual(extract_outlet("not-a-url"), "unknown")
+        self.assertEqual(extract_outlet(""), "unknown")
 
 
 if __name__ == "__main__":

@@ -12,10 +12,10 @@ Wipes existing `event_entities` before processing batch to allow safe re-runs.
 import json
 import logging
 import os
+import re
 import sys
 
 from sqlalchemy.exc import SQLAlchemyError
-from transformers import pipeline
 
 from db.models import Entity, Event, EventEntity, EventEntityConsensus, EventEntityImpact, EventPostMap, RawPost, SessionLocal
 
@@ -61,20 +61,30 @@ def sync_entity_dict(session) -> dict:
     return alias_to_id
 
 
+_BOUNDARY_RE = r"(?:^|[\s,.;:!?()\[\]\"'‘’“”।\-/])"
+_END_BOUNDARY_RE = r"(?:$|[\s,.;:!?()\[\]\"'‘’“”।\-/])"
+
+
 def resolve_entity(word: str, alias_map: dict) -> int | None:
-    """Resolve an extracted word to an entity ID using exact or substring matching."""
-    word_lower = word.lower()
+    """Resolve an extracted word to an entity ID using exact or boundary-safe matching."""
+    word_lower = word.strip().lower()
+    if not word_lower:
+        return None
 
     # 1. Exact string match on aliases
     if word_lower in alias_map:
         return alias_map[word_lower]
-        
-    # 2. Substring match
-    # Resolves if full/partial alias appears as a substring of the extracted span or vice versa
+
+    # 2. Boundary-safe / length-guarded substring match
+    # Avoids false positives on short aliases like "आप", "सपा", "us", "up", "it"
     for alias, eid in alias_map.items():
-        if word_lower in alias or alias in word_lower:
+        if re.search(_BOUNDARY_RE + re.escape(alias) + _END_BOUNDARY_RE, word_lower):
             return eid
-            
+        if len(word_lower) >= 4 and word_lower in alias:
+            return eid
+        if len(alias) >= 5 and alias in word_lower:
+            return eid
+
     return None
 
 def process_batch():
@@ -93,6 +103,8 @@ def process_batch():
 
     logger.info("Loading NER model %s...", MODEL_NAME)
     try:
+        from transformers import pipeline
+
         # aggregation_strategy="simple" merges B- and I- tokens into whole words
         ner_pipeline = pipeline("ner", model=MODEL_NAME, aggregation_strategy="simple")
     except Exception as e:

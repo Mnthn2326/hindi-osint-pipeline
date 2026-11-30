@@ -21,11 +21,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 import feedparser
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from db.models import RawPost, SessionLocal
+from db.models import RawPost, SessionLocal, SourceProfile
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,6 +43,19 @@ def _compute_hash(title: str, link: str) -> str:
     """SHA-256 hash of title+link for content-based dedup."""
     payload = f"{title}|{link}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def extract_outlet(source_id: str) -> str:
+    """Extract normalized outlet domain from a source URL or identifier."""
+    if not source_id:
+        return "unknown"
+    parsed = urlparse(source_id.strip())
+    host = parsed.netloc.lower()
+    if not host:
+        return "unknown"
+    if host.startswith("www."):
+        host = host[4:]
+    return host
 
 
 def _parse_published(entry: Dict[str, Any]) -> Optional[datetime]:
@@ -129,6 +143,25 @@ def ingest_feed(url: str) -> Dict[str, int]:
 
     session = SessionLocal()
     try:
+        feed_outlet = extract_outlet(url)
+        post_status = "pending"
+        try:
+            profile = (
+                session.query(SourceProfile)
+                .filter(SourceProfile.outlet == feed_outlet)
+                .first()
+            )
+            if profile and profile.status == "blocked":
+                logger.warning(
+                    "Outlet %s is BLOCKED/QUARANTINED — ingesting posts as status='quarantined'.",
+                    feed_outlet,
+                )
+                post_status = "quarantined"
+        except SQLAlchemyError as exc:
+            # Allow ingestion to continue if source_profiles table isn't migrated yet
+            session.rollback()
+            logger.debug("Skipping source_profiles check: %s", exc)
+
         for entry in feed.entries:
             title = (entry.get("title") or "").strip()
             link = (entry.get("link") or "").strip()
@@ -161,7 +194,7 @@ def ingest_feed(url: str) -> Dict[str, int]:
                 source_id=link or content_hash,
                 source_type="news",
                 raw_text=raw_text,
-                status="pending",
+                status=post_status,
                 published_at=_parse_published(entry),
                 content_hash=content_hash,
             )
