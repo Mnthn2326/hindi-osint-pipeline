@@ -1,15 +1,22 @@
 """FastAPI backend (Phase 8)."""
 
-from collections import defaultdict
-from datetime import datetime
+import hmac
+import json
+import os
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timezone
 from threading import Lock
-from typing import Dict, List, Optional
+from typing import Deque, Dict, List, Optional
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
-from sqlalchemy import desc
+from sqlalchemy import desc, text
 from sqlalchemy.orm import Session, joinedload
 
+from alerts.notify import collect_active_alerts
 from consensus.aggregate import (
     DEFAULT_TRUST,
     TRUST_BLOCK_THRESHOLD,
@@ -25,14 +32,64 @@ from db.models import (
     Event,
     EventEntityConsensus,
     EventEntityImpact,
+    PipelineRun,
     RawPost,
     SessionLocal,
     SourceProfile,
 )
 from impact.evidence import extract_evidence_sentence
-from ingestion.news_rss import extract_outlet
+from ingestion.common import extract_outlet
 
-app = FastAPI(title="Hindi OSINT Entity Impact API")
+def _utc_now() -> datetime:
+    """Return current naive UTC datetime matching Postgres DateTime columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+app = FastAPI(
+    title="Hindi OSINT Entity Impact API",
+    description="Event clustering, entity impact NLI, Sacred Consensus, and source quarantine API.",
+    version="1.1.0",
+)
+
+_cors_origins_raw = os.getenv("CORS_ORIGINS", "*").strip()
+_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def require_api_key(x_api_key: Optional[str] = Header(default=None, alias="X-API-Key")) -> None:
+    """Enforce X-API-Key on mutating endpoints when OSINT_API_KEY is configured."""
+    expected = os.getenv("OSINT_API_KEY", "").strip()
+    if not expected:
+        return
+    if not x_api_key or not hmac.compare_digest(x_api_key, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key header")
+
+
+_rate_lock = Lock()
+_rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
+
+
+def rate_limit(request: Request) -> None:
+    """Simple sliding-window per-IP rate limiter (default: 120 req/min)."""
+    limit = int(os.getenv("API_RATE_LIMIT_PER_MIN", "120"))
+    if limit <= 0:
+        return
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    cutoff = now - 60.0
+    with _rate_lock:
+        bucket = _rate_buckets[client_ip]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Try again shortly.")
+        bucket.append(now)
 
 def get_db():
     db = SessionLocal()
@@ -86,6 +143,17 @@ class EntitySummaryOut(BaseModel):
     entity_id: int
     canonical_name: str
     entity_type: str
+
+
+class EntityCreateIn(BaseModel):
+    canonical_name: str
+    entity_type: str
+    aliases: List[str] = []
+
+
+class EntityCandidateOut(BaseModel):
+    mention: str
+    count: int
 
 
 class DriftSourcePointOut(BaseModel):
@@ -142,10 +210,140 @@ _pipeline_state: Dict[str, Optional[object]] = {
 }
 
 
-@app.get("/events", response_model=List[EventOut])
-def list_events(db: Session = Depends(get_db)):
-    """List all events."""
-    events = db.query(Event).order_by(desc(Event.event_id)).all()
+class HealthOut(BaseModel):
+    status: str
+    database: str
+
+
+class StatsOut(BaseModel):
+    raw_posts: int
+    events: int
+    entities: int
+    sources: int
+    pipeline_state: str
+
+
+class EntityEventOut(BaseModel):
+    event_id: int
+    representative_text: str
+    created_at: datetime
+    consensus_label: str
+    disagreement_score: float
+    num_sources: int
+
+
+class AlertOut(BaseModel):
+    alert_type: str
+    severity: str
+    title: str
+    detail: str
+    entity_id: Optional[int] = None
+    outlet: Optional[str] = None
+    score: float
+
+
+@app.get("/alerts", response_model=List[AlertOut], tags=["Alerts"])
+def list_alerts(
+    threshold: Optional[float] = Query(default=None, ge=0.0, le=1.0),
+    db: Session = Depends(get_db),
+):
+    """Return active entity escalation and source quarantine alerts."""
+    return collect_active_alerts(db, threshold=threshold)
+
+
+@app.get("/health", response_model=HealthOut, tags=["System"])
+def health_check(db: Session = Depends(get_db)):
+    """Health check endpoint verifying API and database connectivity."""
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+
+@app.get("/stats", response_model=StatsOut, tags=["System"])
+def get_stats(db: Session = Depends(get_db)):
+    """Return high-level pipeline entity and event counts."""
+    with _pipeline_lock:
+        p_state = str(_pipeline_state.get("state", "idle"))
+    return {
+        "raw_posts": db.query(RawPost).count(),
+        "events": db.query(Event).count(),
+        "entities": db.query(Entity).count(),
+        "sources": db.query(SourceProfile).count(),
+        "pipeline_state": p_state,
+    }
+
+
+@app.get("/metrics", response_class=PlainTextResponse, tags=["System"])
+def prometheus_metrics(db: Session = Depends(get_db)):
+    """Expose Prometheus text-format metrics for scraping by Prometheus/Grafana."""
+    raw_posts_count = db.query(RawPost).count()
+    events_count = db.query(Event).count()
+    entities_count = db.query(Entity).count()
+    sources_count = db.query(SourceProfile).count()
+    blocked_count = db.query(SourceProfile).filter(SourceProfile.status == "blocked").count()
+    with _pipeline_lock:
+        is_running = 1 if _pipeline_state.get("state") == "running" else 0
+
+    lines = [
+        "# HELP osint_raw_posts_total Total raw posts ingested",
+        "# TYPE osint_raw_posts_total gauge",
+        f"osint_raw_posts_total {raw_posts_count}",
+        "# HELP osint_events_total Total clustered events",
+        "# TYPE osint_events_total gauge",
+        f"osint_events_total {events_count}",
+        "# HELP osint_entities_total Total tracked entities",
+        "# TYPE osint_entities_total gauge",
+        f"osint_entities_total {entities_count}",
+        "# HELP osint_sources_total Total media source profiles",
+        "# TYPE osint_sources_total gauge",
+        f"osint_sources_total {sources_count}",
+        "# HELP osint_sources_blocked_total Total quarantined media outlets",
+        "# TYPE osint_sources_blocked_total gauge",
+        f"osint_sources_blocked_total {blocked_count}",
+        "# HELP osint_pipeline_running Whether a background pipeline run is active (1/0)",
+        "# TYPE osint_pipeline_running gauge",
+        f"osint_pipeline_running {is_running}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+@app.get("/events", response_model=List[EventOut], tags=["Events"])
+def list_events(
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    from_date: Optional[datetime] = Query(default=None),
+    to_date: Optional[datetime] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    """List events with pagination and optional date-range filtering."""
+    query = db.query(Event)
+    if from_date is not None:
+        query = query.filter(Event.created_at >= from_date)
+    if to_date is not None:
+        query = query.filter(Event.created_at <= to_date)
+    events = query.order_by(desc(Event.event_id)).offset(offset).limit(limit).all()
+    return [{"event_id": e.event_id, "representative_text": e.representative_text} for e in events]
+
+
+@app.get("/events/search", response_model=List[EventOut], tags=["Events"])
+def search_events(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+):
+    """Search events by keyword in representative text."""
+    term = f"%{q.strip()}%"
+    events = (
+        db.query(Event)
+        .filter(Event.representative_text.ilike(term))
+        .order_by(desc(Event.event_id))
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
     return [{"event_id": e.event_id, "representative_text": e.representative_text} for e in events]
 
 
@@ -255,7 +453,91 @@ def list_entities(db: Session = Depends(get_db)):
     ]
 
 
-@app.get("/entities/{entity_id}/drift", response_model=EntityDriftOut)
+@app.post(
+    "/entities",
+    response_model=EntitySummaryOut,
+    tags=["Entities"],
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
+def create_or_update_entity(body: EntityCreateIn, db: Session = Depends(get_db)):
+    """Create a new canonical entity or merge aliases into an existing one."""
+    canonical = body.canonical_name.strip()
+    etype = body.entity_type.strip()
+    if not canonical or not etype:
+        raise HTTPException(status_code=400, detail="canonical_name and entity_type are required")
+
+    aliases = list(dict.fromkeys([a.strip() for a in ([canonical] + body.aliases) if a and a.strip()]))
+    existing = db.query(Entity).filter(Entity.canonical_name == canonical).first()
+    if existing:
+        merged = list(dict.fromkeys((existing.aliases or []) + aliases))
+        existing.entity_type = etype
+        existing.aliases = merged
+        db.commit()
+        return {
+            "entity_id": existing.entity_id,
+            "canonical_name": existing.canonical_name,
+            "entity_type": existing.entity_type,
+        }
+
+    ent = Entity(canonical_name=canonical, entity_type=etype, aliases=aliases)
+    db.add(ent)
+    db.commit()
+    return {
+        "entity_id": ent.entity_id,
+        "canonical_name": ent.canonical_name,
+        "entity_type": ent.entity_type,
+    }
+
+
+@app.get("/entities/candidates", response_model=List[EntityCandidateOut], tags=["Entities"])
+def list_entity_candidates():
+    """Return frequent unmatched NER mentions discovered during entity extraction."""
+    path = os.path.join("entities", "discovered_candidates.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+@app.get("/entities/{entity_id}/events", response_model=List[EntityEventOut], tags=["Entities"])
+def list_entity_events(
+    entity_id: int,
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+):
+    """List all events involving a specific entity along with consensus summary."""
+    entity = db.query(Entity).filter(Entity.entity_id == entity_id).first()
+    if not entity:
+        raise HTTPException(status_code=404, detail="Entity not found")
+
+    rows = (
+        db.query(Event, EventEntityConsensus)
+        .join(EventEntityConsensus, EventEntityConsensus.event_id == Event.event_id)
+        .filter(EventEntityConsensus.entity_id == entity_id)
+        .order_by(desc(Event.created_at), desc(Event.event_id))
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    return [
+        {
+            "event_id": ev.event_id,
+            "representative_text": ev.representative_text,
+            "created_at": ev.created_at,
+            "consensus_label": cons.consensus_label,
+            "disagreement_score": cons.disagreement_score,
+            "num_sources": cons.num_sources,
+        }
+        for ev, cons in rows
+    ]
+
+
+@app.get("/entities/{entity_id}/drift", response_model=EntityDriftOut, tags=["Entities"])
 def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
     """Compute Sacred vs. Unpruned narrative drift timeline and criticality for an entity."""
     entity = db.query(Entity).filter(Entity.entity_id == entity_id).first()
@@ -392,7 +674,12 @@ def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
     }
 
 
-@app.post("/sources/{outlet}/status", response_model=SourceProfileOut)
+@app.post(
+    "/sources/{outlet}/status",
+    response_model=SourceProfileOut,
+    tags=["Sources"],
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
 def update_source_status(
     outlet: str,
     body: SourceStatusUpdateIn,
@@ -411,7 +698,7 @@ def update_source_status(
         raise HTTPException(status_code=404, detail=f"Source '{outlet}' not found")
 
     profile.status = new_status
-    profile.last_updated = datetime.utcnow()
+    profile.last_updated = _utc_now()
     db.commit()
 
     return {
@@ -424,20 +711,39 @@ def update_source_status(
     }
 
 
-def _run_pipeline_task() -> None:
+def _update_pipeline_run_record(run_id: Optional[int], state: str, error: Optional[str] = None) -> None:
+    if run_id is None:
+        return
+    session = SessionLocal()
+    try:
+        rec = session.query(PipelineRun).filter(PipelineRun.run_id == run_id).first()
+        if rec:
+            rec.state = state
+            rec.finished_at = _utc_now()
+            rec.error_message = error
+            session.commit()
+    except Exception:
+        session.rollback()
+    finally:
+        session.close()
+
+
+def _run_pipeline_task(run_id: Optional[int] = None) -> None:
     from pipeline_runner import run_once
 
     try:
         run_once()
         with _pipeline_lock:
             _pipeline_state["state"] = "completed"
-            _pipeline_state["last_finished_at"] = datetime.utcnow()
+            _pipeline_state["last_finished_at"] = _utc_now()
             _pipeline_state["last_error"] = None
+        _update_pipeline_run_record(run_id, "completed")
     except Exception as exc:
         with _pipeline_lock:
             _pipeline_state["state"] = "failed"
-            _pipeline_state["last_finished_at"] = datetime.utcnow()
+            _pipeline_state["last_finished_at"] = _utc_now()
             _pipeline_state["last_error"] = str(exc)
+        _update_pipeline_run_record(run_id, "failed", str(exc))
 
 
 @app.get("/pipeline/status", response_model=PipelineStatusOut)
@@ -447,16 +753,34 @@ def get_pipeline_status():
         return dict(_pipeline_state)
 
 
-@app.post("/pipeline/run", response_model=PipelineStatusOut)
+@app.post(
+    "/pipeline/run",
+    response_model=PipelineStatusOut,
+    tags=["Pipeline"],
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
 def trigger_pipeline_run(background_tasks: BackgroundTasks):
     """Trigger an end-to-end pipeline run in the background."""
     with _pipeline_lock:
         if _pipeline_state["state"] == "running":
             return dict(_pipeline_state)
+        started = _utc_now()
         _pipeline_state["state"] = "running"
-        _pipeline_state["last_started_at"] = datetime.utcnow()
+        _pipeline_state["last_started_at"] = started
         _pipeline_state["last_error"] = None
 
-    background_tasks.add_task(_run_pipeline_task)
+    run_id: Optional[int] = None
+    session = SessionLocal()
+    try:
+        rec = PipelineRun(state="running", started_at=started)
+        session.add(rec)
+        session.commit()
+        run_id = rec.run_id
+    except Exception:
+        session.rollback()
+    finally:
+        session.close()
+
+    background_tasks.add_task(_run_pipeline_task, run_id)
     with _pipeline_lock:
         return dict(_pipeline_state)

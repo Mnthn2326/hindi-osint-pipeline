@@ -38,6 +38,7 @@ def run_ingestion_stage() -> None:
     """Run all configured ingestion connectors."""
     from ingestion.gdelt_api import ingest_gdelt
     from ingestion.news_rss import ingest_feed, load_feed_urls
+    from ingestion.reddit import ingest_subreddit, load_subreddits
     from ingestion.youtube_rss import ingest_youtube_channel, load_channels
 
     feeds_path = os.path.join("ingestion", "config", "feeds.json")
@@ -56,6 +57,20 @@ def run_ingestion_stage() -> None:
     if os.path.exists(yt_path):
         for ch in load_channels(yt_path):
             ingest_youtube_channel(ch["channel_id"], ch.get("name", ""))
+
+    reddit_path = os.path.join("ingestion", "config", "subreddits.json")
+    if os.path.exists(reddit_path):
+        _safe_step(
+            "reddit",
+            lambda: [
+                ingest_subreddit(
+                    subreddit=sub["subreddit"],
+                    sort=sub.get("sort", "new"),
+                    limit=int(sub.get("limit", 25)),
+                )
+                for sub in load_subreddits(reddit_path)
+            ],
+        )
 
 
 def run_once(skip_ml: bool = False) -> List[Tuple[str, bool]]:
@@ -79,6 +94,9 @@ def run_once(skip_ml: bool = False) -> List[Tuple[str, bool]]:
         results.append(("impact", _safe_step("impact", classify_impact)))
 
     results.append(("consensus", _safe_step("consensus", aggregate_consensus)))
+    from alerts.notify import dispatch_alerts
+
+    results.append(("alerts", _safe_step("alerts", dispatch_alerts)))
     return results
 
 

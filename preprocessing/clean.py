@@ -14,8 +14,9 @@ Usage:
 import hashlib
 import html
 import logging
+import os
 import re
-from typing import Set
+from typing import Optional, Set
 
 from langdetect import LangDetectException, detect_langs
 from sqlalchemy.exc import SQLAlchemyError
@@ -46,30 +47,37 @@ def clean_text(raw_text: str) -> str:
     return text
 
 
-def is_hindi_or_codemixed(text: str) -> bool:
-    """Determine if text is Hindi or Hindi-English code-mixed.
+def get_allowed_languages() -> Set[str]:
+    """Return set of allowed ISO language codes from OSINT_LANGUAGES (default: {'hi'})."""
+    raw = os.getenv("OSINT_LANGUAGES", "hi").strip()
+    langs = {code.strip().lower() for code in raw.split(",") if code.strip()}
+    return langs or {"hi"}
+
+
+def is_hindi_or_codemixed(text: str, allowed_languages: Optional[Set[str]] = None) -> bool:
+    """Determine if text matches target OSINT languages (default: Hindi / code-mixed).
 
     Uses langdetect. Since code-mixed text or short Devanagari text can
     sometimes be misclassified as Marathi (mr) or Nepali (ne) due to
     shared script, we use a heuristic combination.
     """
+    target_langs = allowed_languages if allowed_languages is not None else get_allowed_languages()
     has_devanagari = bool(DEVANAGARI_REGEX.search(text))
 
     try:
         langs = detect_langs(text)
         for lang_res in langs:
-            # If langdetect explicitly finds Hindi, we keep it
-            if lang_res.lang == "hi":
+            if lang_res.lang in target_langs:
                 return True
             # If it has Devanagari script and is classified as mr/ne/en,
-            # it's likely code-mixed or regional variation of our target data
-            if has_devanagari and lang_res.lang in ("mr", "ne", "en"):
+            # it's likely Hindi code-mixed or regional variation of our target data
+            if "hi" in target_langs and has_devanagari and lang_res.lang in ("mr", "ne", "en"):
                 return True
     except LangDetectException:
         pass
 
-    # Fallback: if langdetect fails but we have Devanagari, keep it
-    return has_devanagari
+    # Fallback: if Hindi is enabled and langdetect fails but we have Devanagari, keep it
+    return ("hi" in target_langs) and has_devanagari
 
 
 def process_batch() -> None:
@@ -77,13 +85,9 @@ def process_batch() -> None:
     session = SessionLocal()
     
     try:
-        # Fetch pending posts
-        posts = session.query(RawPost).filter(RawPost.status == "pending").all()
-        if not posts:
-            logger.info("No pending posts to process.")
-            return
-
-        logger.info("Fetched %d pending posts.", len(posts))
+        # Stream pending posts in chunks to bound memory usage
+        posts = session.query(RawPost).filter(RawPost.status == "pending").yield_per(1000)
+        processed_count = 0
 
         # We keep track of hashes within the current batch
         seen_hashes_in_batch: Set[str] = set()
@@ -92,6 +96,7 @@ def process_batch() -> None:
         skipped_count = 0
 
         for post in posts:
+            processed_count += 1
             cleaned = clean_text(post.raw_text)
             
             if not cleaned:
@@ -128,12 +133,16 @@ def process_batch() -> None:
             seen_hashes_in_batch.add(cleaned_hash)
             kept_count += 1
 
+        if processed_count == 0:
+            logger.info("No pending posts to process.")
+            return
+
         # Commit batch per rules.md §3
         session.commit()
-        
+
         logger.info(
             "Batch complete. Kept: %d, Skipped: %d (Total: %d)",
-            kept_count, skipped_count, len(posts)
+            kept_count, skipped_count, processed_count
         )
 
     except SQLAlchemyError as exc:

@@ -6,7 +6,7 @@ No hardcoded credentials per rules.md §2.
 
 import enum
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from dotenv import load_dotenv
@@ -16,6 +16,7 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -38,8 +39,19 @@ def get_database_url() -> str:
     return f"postgresql://{user}:{password}@{host}:{port}/{db}"
 
 
-engine = create_engine(get_database_url())
+engine = create_engine(
+    get_database_url(),
+    pool_size=10,
+    max_overflow=20,
+    pool_pre_ping=True,
+    pool_recycle=1800,
+)
 SessionLocal: sessionmaker[Session] = sessionmaker(bind=engine)
+
+
+def utc_now() -> datetime:
+    """Return current naive UTC datetime matching Postgres DateTime columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):
@@ -60,13 +72,14 @@ class RawPost(Base):
 
     post_id: int = Column(Integer, primary_key=True, autoincrement=True)
     source_id: str = Column(String, nullable=False, index=True)
-    source_type: str = Column(String, nullable=False)
+    source_type: str = Column(String, nullable=False, index=True)
     raw_text: str = Column(Text, nullable=False)
     cleaned_text: Optional[str] = Column(Text, nullable=True)
     cleaned_text_hash: Optional[str] = Column(String, nullable=True, index=True)
     status: str = Column(String, nullable=False, default="pending", index=True)
     published_at: Optional[datetime] = Column(DateTime, nullable=True)
     content_hash: str = Column(String, nullable=False, unique=True)
+    embedding: Optional[List[float]] = Column(ARRAY(Float), nullable=True)
 
     event_post_maps = relationship("EventPostMap", back_populates="post", cascade="all, delete-orphan")
 
@@ -77,7 +90,7 @@ class Event(Base):
 
     event_id: int = Column(Integer, primary_key=True, autoincrement=True)
     representative_text: str = Column(Text, nullable=False)
-    created_at: datetime = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at: datetime = Column(DateTime, nullable=False, default=utc_now)
 
     event_post_maps = relationship("EventPostMap", back_populates="event", cascade="all, delete-orphan")
     event_entities = relationship("EventEntity", back_populates="event", cascade="all, delete-orphan")
@@ -169,6 +182,10 @@ class EventEntityImpact(Base):
     event = relationship("Event", back_populates="impacts")
     entity = relationship("Entity", back_populates="impacts")
 
+    __table_args__ = (
+        Index("ix_event_entity_impact_event_entity", "event_id", "entity_id"),
+    )
+
 
 # ── 7. event_entity_consensus ─────────────────────────────────────
 class EventEntityConsensus(Base):
@@ -207,4 +224,17 @@ class SourceProfile(Base):
     status: str = Column(String, nullable=False, default="watchlist", index=True)
     total_claims: int = Column(Integer, nullable=False, default=0)
     drift_incidents: int = Column(Integer, nullable=False, default=0)
-    last_updated: datetime = Column(DateTime, nullable=False, default=datetime.utcnow)
+    last_updated: datetime = Column(DateTime, nullable=False, default=utc_now)
+
+
+# ── 9. pipeline_runs ──────────────────────────────────────────────
+class PipelineRun(Base):
+    """Persists automated pipeline execution history across API restarts."""
+
+    __tablename__ = "pipeline_runs"
+
+    run_id: int = Column(Integer, primary_key=True, autoincrement=True)
+    state: str = Column(String, nullable=False, default="running", index=True)
+    started_at: datetime = Column(DateTime, nullable=False, default=utc_now)
+    finished_at: Optional[datetime] = Column(DateTime, nullable=True)
+    error_message: Optional[str] = Column(Text, nullable=True)

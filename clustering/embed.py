@@ -24,7 +24,19 @@ logger = logging.getLogger(__name__)
 
 MODEL_NAME = "l3cube-pune/hindi-sentence-bert-nli"
 EMBEDDINGS_FILE = os.path.join("clustering", "embeddings.npz")
-BATCH_SIZE = 32
+DEFAULT_BATCH_SIZE = 32
+
+
+def get_batch_size() -> int:
+    """Auto-tune embedding batch size based on CUDA availability."""
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return 128
+    except Exception:
+        pass
+    return DEFAULT_BATCH_SIZE
 
 
 def load_existing_embeddings() -> Tuple[np.ndarray, Optional[np.ndarray]]:
@@ -93,10 +105,11 @@ def process_batch() -> None:
             new_ids.append(p.post_id)
             new_texts.append(p.cleaned_text)
 
-        logger.info("Encoding texts in batches of %d...", BATCH_SIZE)
+        batch_size = get_batch_size()
+        logger.info("Encoding texts in batches of %d...", batch_size)
         # Generate embeddings
         new_embeds = model.encode(
-            new_texts, batch_size=BATCH_SIZE, show_progress_bar=True
+            new_texts, batch_size=batch_size, show_progress_bar=True
         )
 
         if existing_embeds is None:
@@ -120,6 +133,13 @@ def process_batch() -> None:
         else:
             final_ids = np.array(new_ids)
             final_embeds = new_embeds
+
+        # Persist embeddings to RawPost.embedding in PostgreSQL as well
+        embed_by_id = {int(pid): vec.tolist() for pid, vec in zip(new_ids, new_embeds)}
+        for post_row in session.query(RawPost).filter(RawPost.post_id.in_(new_ids)).all():
+            if post_row.post_id in embed_by_id:
+                post_row.embedding = embed_by_id[post_row.post_id]
+        session.commit()
 
         save_embeddings(final_ids, final_embeds)
         logger.info("Embedding batch complete.")

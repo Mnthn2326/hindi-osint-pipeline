@@ -1,8 +1,12 @@
-"""Streamlit Dashboard (Phase 8 + Narrative Drift & Source Quarantine Monitor)."""
+"""Streamlit Dashboard (Phase 8 + Narrative Drift, Source Quarantine, Search & Alerts)."""
 
 import html
 import os
+import time
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, Optional
 
+import altair as alt
 import pandas as pd
 import requests
 import streamlit as st
@@ -32,39 +36,16 @@ STATUS_COLORS = {
 st.set_page_config(page_title="Hindi OSINT Entity Impact Dashboard", layout="wide")
 st.title("Hindi OSINT Entity Impact Dashboard")
 
-with st.sidebar:
-    st.header("Automation")
-    p_status = None
-    try:
-        r_stat = requests.get(f"{API_URL}/pipeline/status", timeout=3)
-        if r_stat.ok:
-            p_status = r_stat.json()
-    except Exception:
-        p_status = None
 
-    if p_status:
-        st.caption(f"Pipeline state: `{p_status.get('state', 'unknown').upper()}`")
-
-    c_run, c_ref = st.columns(2)
-    with c_run:
-        if st.button("Run Pipeline"):
-            try:
-                res = requests.post(f"{API_URL}/pipeline/run", timeout=5)
-                res.raise_for_status()
-                st.success("Pipeline triggered!")
-            except Exception as exc:
-                st.error(f"Trigger failed: {exc}")
-    with c_ref:
-        if st.button("Refresh"):
-            st.cache_data.clear()
-            st.rerun()
-    st.markdown("---")
+def _auth_headers(api_key: str) -> Dict[str, str]:
+    return {"X-API-Key": api_key.strip()} if api_key.strip() else {}
 
 
 @st.cache_data(ttl=10)
-def fetch_json(path: str):
+def fetch_json(path: str, params_items: Optional[tuple] = None):
     try:
-        r = requests.get(f"{API_URL}{path}", timeout=10)
+        params = dict(params_items) if params_items else None
+        r = requests.get(f"{API_URL}{path}", params=params, timeout=10)
         r.raise_for_status()
         return r.json()
     except Exception as exc:
@@ -78,15 +59,121 @@ def format_badge(label: str, color_map: dict) -> str:
     return f"<span style='color: {color}; font-weight: bold;'>{safe_label}</span>"
 
 
-tab_events, tab_drift, tab_sources = st.tabs(
-    ["Event Impact & Evidence", "Narrative Drift & Criticality", "Source Credibility & Quarantine"]
+def build_event_entity_dot(event_id: int, entities: list) -> str:
+    """Build a Graphviz DOT graph linking the event node to impacted entities."""
+    lines = [
+        "digraph G {",
+        '  rankdir="LR";',
+        '  node [shape="box", style="rounded,filled", fontname="Arial"];',
+        f'  "event_{event_id}" [label="Event #{event_id}", fillcolor="#1F2937", fontcolor="white"];',
+    ]
+    for ent in entities:
+        eid = ent["entity_id"]
+        cname = str(ent["canonical_name"]).replace('"', '\\"')
+        lbl = str(ent.get("consensus_label", "neutral")).lower()
+        fill = COLORS.get(lbl, "#9AA0AC")
+        lines.append(
+            f'  "ent_{eid}" [label="{cname}\\n({lbl.upper()})", fillcolor="{fill}", fontcolor="white"];'
+        )
+        lines.append(
+            f'  "event_{event_id}" -> "ent_{eid}" [label="{ent.get("num_sources", 0)} src"];'
+        )
+    lines.append("}")
+    return "\n".join(lines)
+
+
+with st.sidebar:
+    st.header("Automation & System")
+    p_status = None
+    try:
+        r_stat = requests.get(f"{API_URL}/pipeline/status", timeout=3)
+        if r_stat.ok:
+            p_status = r_stat.json()
+    except Exception:
+        p_status = None
+
+    if p_status:
+        st.caption(f"Pipeline state: `{p_status.get('state', 'unknown').upper()}`")
+
+    stats_data = fetch_json("/stats")
+    if stats_data:
+        sc1, sc2 = st.columns(2)
+        sc1.metric("Events", stats_data.get("events", 0))
+        sc2.metric("Entities", stats_data.get("entities", 0))
+
+    api_key_input = st.text_input(
+        "API Key (if enabled)",
+        value=os.getenv("OSINT_API_KEY", ""),
+        type="password",
+        help="Required for Run Pipeline and Governance Override when OSINT_API_KEY is set.",
+    )
+
+    c_run, c_ref = st.columns(2)
+    with c_run:
+        if st.button("Run Pipeline"):
+            try:
+                res = requests.post(
+                    f"{API_URL}/pipeline/run",
+                    headers=_auth_headers(api_key_input),
+                    timeout=5,
+                )
+                res.raise_for_status()
+                st.success("Pipeline triggered!")
+            except Exception as exc:
+                st.error(f"Trigger failed: {exc}")
+    with c_ref:
+        if st.button("Refresh"):
+            st.cache_data.clear()
+            st.rerun()
+
+    auto_refresh = st.checkbox("Auto-refresh (30s)", value=False)
+    st.markdown("---")
+
+    st.header("Event Filters")
+    search_query = st.text_input("Search events", placeholder="e.g. आरबीआई, निफ्टी, रुपया...")
+    use_date_filter = st.checkbox("Filter by date range", value=False)
+    date_range = None
+    if use_date_filter:
+        default_start = date.today() - timedelta(days=30)
+        date_range = st.date_input("Date range", value=(default_start, date.today()))
+
+# Top-level active alerts banner
+active_alerts = fetch_json("/alerts") or []
+high_alerts = [a for a in active_alerts if a.get("severity") == "high"]
+if high_alerts:
+    st.error(
+        f"🚨 {len(high_alerts)} high-severity alert(s): "
+        + "; ".join(f"{a['title']} ({a['detail']})" for a in high_alerts[:3])
+    )
+elif active_alerts:
+    st.warning(f"⚠️ {len(active_alerts)} active alert(s) detected. See the Alerts & System tab.")
+
+tab_events, tab_drift, tab_sources, tab_alerts = st.tabs(
+    [
+        "Event Impact & Evidence",
+        "Narrative Drift & Criticality",
+        "Source Credibility & Quarantine",
+        f"Alerts & System ({len(active_alerts)})",
+    ]
 )
 
 # ── Tab 1: Event Impact & Evidence ─────────────────────────────────
 with tab_events:
-    events = fetch_json("/events") or []
+    if search_query.strip():
+        events = fetch_json(
+            "/events/search",
+            params_items=(("q", search_query.strip()), ("limit", 100)),
+        ) or []
+    else:
+        query_params = [("limit", 100), ("offset", 0)]
+        if use_date_filter and isinstance(date_range, tuple) and len(date_range) == 2:
+            start_dt = datetime.combine(date_range[0], datetime.min.time()).isoformat()
+            end_dt = datetime.combine(date_range[1], datetime.max.time()).isoformat()
+            query_params.extend([("from_date", start_dt), ("to_date", end_dt)])
+        events = fetch_json("/events", params_items=tuple(query_params)) or []
+
     if not events:
-        st.info("No events found or API is down.")
+        st.info("No events found matching the current filters, or API is down.")
     else:
         st.sidebar.header("Events")
         event_options = {}
@@ -121,6 +208,10 @@ with tab_events:
                     ]
                 )
                 st.markdown(f"**Entities Affected:** <br/> {badges}", unsafe_allow_html=True)
+
+                with st.expander("Entity Relationship Graph", expanded=False):
+                    st.graphviz_chart(build_event_entity_dot(selected_event_id, entities))
+
                 st.markdown("---")
 
                 st.subheader("Per-Source Impact & Evidence")
@@ -141,7 +232,14 @@ with tab_events:
                         )
 
                 if table_data:
-                    st.dataframe(pd.DataFrame(table_data), use_container_width=True)
+                    df_impacts = pd.DataFrame(table_data)
+                    st.dataframe(df_impacts, use_container_width=True)
+                    st.download_button(
+                        "Export Event Impacts (CSV)",
+                        data=df_impacts.to_csv(index=False).encode("utf-8"),
+                        file_name=f"event_{selected_event_id}_impacts.csv",
+                        mime="text/csv",
+                    )
                 else:
                     st.write("No source impacts found.")
 
@@ -201,9 +299,24 @@ with tab_drift:
             for pt in drift_data["timeline"]:
                 chart_rows.append(
                     {
-                        "Timestamp": pt["timestamp"],
-                        "Sacred Timeline (Pruned)": pt["sacred_score"],
-                        "Unpruned Raw Timeline": pt["raw_score"],
+                        "Timestamp": pd.to_datetime(pt["timestamp"]),
+                        "Event ID": pt["event_id"],
+                        "Consensus": pt["consensus_label"].upper(),
+                        "Disagreement": round(pt["disagreement_score"], 2),
+                        "Summary": pt["representative_text"][:90],
+                        "Timeline": "Sacred Timeline (Pruned)",
+                        "Score": pt["sacred_score"],
+                    }
+                )
+                chart_rows.append(
+                    {
+                        "Timestamp": pd.to_datetime(pt["timestamp"]),
+                        "Event ID": pt["event_id"],
+                        "Consensus": pt["consensus_label"].upper(),
+                        "Disagreement": round(pt["disagreement_score"], 2),
+                        "Summary": pt["representative_text"][:90],
+                        "Timeline": "Unpruned Raw Timeline",
+                        "Score": pt["raw_score"],
                     }
                 )
                 for src in pt["sources"]:
@@ -221,12 +334,72 @@ with tab_drift:
                         }
                     )
 
-            df_chart = pd.DataFrame(chart_rows).set_index("Timestamp")
-            st.line_chart(df_chart)
+            df_chart = pd.DataFrame(chart_rows)
+            chart = (
+                alt.Chart(df_chart)
+                .mark_line(point=True)
+                .encode(
+                    x=alt.X("Timestamp:T", title="Event Timestamp"),
+                    y=alt.Y("Score:Q", title="Impact Score [-1, +1]", scale=alt.Scale(domain=[-1.05, 1.05])),
+                    color=alt.Color(
+                        "Timeline:N",
+                        scale=alt.Scale(
+                            domain=["Sacred Timeline (Pruned)", "Unpruned Raw Timeline"],
+                            range=["#2E9E5B", "#E0654F"],
+                        ),
+                    ),
+                    tooltip=["Timestamp:T", "Event ID:Q", "Timeline:N", "Score:Q", "Consensus:N", "Disagreement:Q", "Summary:N"],
+                )
+                .interactive()
+            )
+            st.altair_chart(chart, use_container_width=True)
 
             st.subheader("Source Branches & Outlier Detection")
             if outlier_rows:
-                st.dataframe(pd.DataFrame(outlier_rows), use_container_width=True)
+                df_outliers = pd.DataFrame(outlier_rows)
+                st.dataframe(df_outliers, use_container_width=True)
+                st.download_button(
+                    "Export Drift Branches (CSV)",
+                    data=df_outliers.to_csv(index=False).encode("utf-8"),
+                    file_name=f"entity_{ent_map[selected_ent_label]}_drift.csv",
+                    mime="text/csv",
+                )
+
+            if len(ent_map) >= 2:
+                with st.expander("Compare with Another Entity"):
+                    other_label = st.selectbox(
+                        "Comparison entity:",
+                        [k for k in ent_map.keys() if k != selected_ent_label],
+                    )
+                    other_drift = fetch_json(f"/entities/{ent_map[other_label]}/drift")
+                    if other_drift and other_drift.get("timeline"):
+                        comp_rows = [
+                            {
+                                "Timestamp": pd.to_datetime(pt["timestamp"]),
+                                "Entity": selected_ent_label,
+                                "Sacred Score": pt["sacred_score"],
+                            }
+                            for pt in drift_data["timeline"]
+                        ] + [
+                            {
+                                "Timestamp": pd.to_datetime(pt["timestamp"]),
+                                "Entity": other_label,
+                                "Sacred Score": pt["sacred_score"],
+                            }
+                            for pt in other_drift["timeline"]
+                        ]
+                        comp_chart = (
+                            alt.Chart(pd.DataFrame(comp_rows))
+                            .mark_line(point=True)
+                            .encode(
+                                x="Timestamp:T",
+                                y=alt.Y("Sacred Score:Q", scale=alt.Scale(domain=[-1.05, 1.05])),
+                                color="Entity:N",
+                                tooltip=["Entity:N", "Timestamp:T", "Sacred Score:Q"],
+                            )
+                            .interactive()
+                        )
+                        st.altair_chart(comp_chart, use_container_width=True)
         else:
             st.info("No timeline events found for this entity.")
 
@@ -267,6 +440,12 @@ with tab_sources:
             ]
         )
         st.dataframe(df_sources, use_container_width=True)
+        st.download_button(
+            "Export Source Profiles (CSV)",
+            data=df_sources.to_csv(index=False).encode("utf-8"),
+            file_name="source_profiles.csv",
+            mime="text/csv",
+        )
 
         st.markdown("---")
         st.subheader("Manual Source Governance Override")
@@ -282,6 +461,7 @@ with tab_sources:
                     resp = requests.post(
                         f"{API_URL}/sources/{target_outlet}/status",
                         json={"status": target_status},
+                        headers=_auth_headers(api_key_input),
                         timeout=5,
                     )
                     resp.raise_for_status()
@@ -290,3 +470,26 @@ with tab_sources:
                     st.rerun()
                 except Exception as exc:
                     st.error(f"Update failed: {exc}")
+
+# ── Tab 4: Alerts & System ─────────────────────────────────────────
+with tab_alerts:
+    st.subheader("Active Intelligence Alerts & System Overview")
+    if not active_alerts:
+        st.success("No active escalating entities or quarantined outlets.")
+    else:
+        df_alerts = pd.DataFrame(active_alerts)
+        st.dataframe(df_alerts, use_container_width=True)
+
+    if stats_data:
+        st.markdown("---")
+        st.subheader("Database & Pipeline Metrics")
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("Raw Posts", stats_data.get("raw_posts", 0))
+        s2.metric("Events", stats_data.get("events", 0))
+        s3.metric("Entities", stats_data.get("entities", 0))
+        s4.metric("Outlets", stats_data.get("sources", 0))
+
+if auto_refresh:
+    time.sleep(30)
+    st.cache_data.clear()
+    st.rerun()

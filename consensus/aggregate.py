@@ -11,9 +11,8 @@ Computes:
 
 import logging
 import math
-import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -25,7 +24,7 @@ from db.models import (
     SessionLocal,
     SourceProfile,
 )
-from ingestion.news_rss import extract_outlet
+from ingestion.common import extract_outlet
 
 logging.basicConfig(
     level=logging.INFO,
@@ -243,7 +242,8 @@ def process_batch() -> None:
     except Exception as exc:
         logger.error("Failed to wipe old consensus/profiles: %s", exc)
         session.rollback()
-        sys.exit(1)
+        session.close()
+        raise RuntimeError(f"Failed to wipe old consensus/profiles: {exc}") from exc
 
     rows = (
         session.query(EventEntityImpact, RawPost.published_at)
@@ -322,7 +322,7 @@ def process_batch() -> None:
             session.add(row)
             total_consensus += 1
 
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
         for outlet, state in trust_state.items():
             t_score = float(state["trust"])
             profile = SourceProfile(

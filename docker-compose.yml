@@ -22,7 +22,9 @@ services:
   # Full 24/7 automated deployment stack:
   # Run with: docker-compose --profile full up -d --build
   api:
-    build: .
+    build:
+      context: .
+      target: api
     container_name: osint_api
     profiles: ["full"]
     restart: unless-stopped
@@ -31,15 +33,21 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     depends_on:
       postgres:
         condition: service_healthy
 
   dashboard:
-    build: .
+    build:
+      context: .
+      target: dashboard
     container_name: osint_dashboard
     profiles: ["full"]
     restart: unless-stopped
@@ -47,14 +55,16 @@ services:
       - .env
     environment:
       API_URL: http://api:8000
-    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
     ports:
       - "8501:8501"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
   worker:
-    build: .
+    build:
+      context: .
+      target: worker
     container_name: osint_worker
     profiles: ["full"]
     restart: unless-stopped

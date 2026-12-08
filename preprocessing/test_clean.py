@@ -42,6 +42,15 @@ class TestClean(unittest.TestCase):
         text = "This is a completely English sentence about the stock market."
         self.assertFalse(is_hindi_or_codemixed(text))
 
+    def test_multilingual_osint_expansion(self):
+        """When OSINT_LANGUAGES includes 'en', pure English articles should be kept."""
+        self.assertTrue(
+            is_hindi_or_codemixed(
+                "Reserve Bank of India kept the repo rate unchanged today.",
+                allowed_languages={"hi", "en"},
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

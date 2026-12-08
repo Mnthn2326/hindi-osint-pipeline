@@ -1,8 +1,11 @@
 """Unit tests for pure helper functions in entities/extract.py."""
 
+import os
+import tempfile
 import unittest
+from collections import Counter
 
-from entities.extract import resolve_entity
+from entities.extract import compile_alias_matcher, resolve_entity, save_discovered_candidates
 
 
 class TestExtract(unittest.TestCase):
@@ -52,6 +55,24 @@ class TestExtract(unittest.TestCase):
         # Boundary-separated short aliases still match
         self.assertEqual(resolve_entity("US economy", self.alias_map), 12)
         self.assertEqual(resolve_entity("आप", self.alias_map), 10)
+
+    def test_resolve_entity_with_compiled_matcher(self):
+        """Pre-compiled matcher should preserve boundary safety and speed."""
+        self.alias_map["us"] = 12
+        matcher = compile_alias_matcher(self.alias_map)
+        self.assertEqual(resolve_entity("US economy", self.alias_map, compiled_matcher=matcher), 12)
+        self.assertIsNone(resolve_entity("focus", self.alias_map, compiled_matcher=matcher))
+
+    def test_save_discovered_candidates(self):
+        counts = Counter({"अडानी पोर्ट्स": 4, "ए": 10, "कम": 1, "सेबी": 2})
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "candidates.json")
+            saved = save_discovered_candidates(counts, path=out_path, min_count=2)
+            mentions = [c["mention"] for c in saved]
+            self.assertIn("अडानी पोर्ट्स", mentions)
+            self.assertIn("सेबी", mentions)
+            self.assertNotIn("ए", mentions)
+            self.assertNotIn("कम", mentions)
 
 
 if __name__ == "__main__":

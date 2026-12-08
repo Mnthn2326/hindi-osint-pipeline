@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 import feedparser
 
 from ingestion.common import compute_content_hash as _compute_hash
-from ingestion.common import extract_outlet, insert_entries
+from ingestion.common import extract_outlet, fetch_article_text, insert_entries, should_fetch_full_text
 
 logging.basicConfig(
     level=logging.INFO,
@@ -106,7 +106,11 @@ def fetch_feed(url: str) -> Optional[feedparser.FeedParserDict]:
     return None
 
 
-def ingest_feed(url: str, source_type: str = "news") -> Dict[str, int]:
+def ingest_feed(
+    url: str,
+    source_type: str = "news",
+    fetch_full_text: Optional[bool] = None,
+) -> Dict[str, int]:
     """Ingest a single RSS feed URL into raw_posts.
 
     Returns counts: {'inserted': N, 'skipped': M, 'errors': E}
@@ -117,14 +121,22 @@ def ingest_feed(url: str, source_type: str = "news") -> Dict[str, int]:
         return {"inserted": 0, "skipped": 0, "errors": 0}
 
     logger.info("Processing %d entries from %s", len(feed.entries), url)
+    use_full = should_fetch_full_text(fetch_full_text)
 
     normalized: List[Dict[str, Any]] = []
     for entry in feed.entries:
+        link = (entry.get("link") or "").strip()
+        raw_text = _build_raw_text(entry)
+        if use_full and link:
+            body = fetch_article_text(link)
+            if body:
+                title = (entry.get("title") or "").strip()
+                raw_text = f"{title}\n\n{body}" if title else body
         normalized.append(
             {
                 "title": (entry.get("title") or "").strip(),
-                "link": (entry.get("link") or "").strip(),
-                "raw_text": _build_raw_text(entry),
+                "link": link,
+                "raw_text": raw_text,
                 "published_at": _parse_published(entry),
             }
         )
@@ -164,6 +176,12 @@ def main() -> None:
         default="news",
         help="Value for raw_posts.source_type (e.g. news, official_blog)",
     )
+    parser.add_argument(
+        "--full-text",
+        action="store_true",
+        default=None,
+        help="Fetch full article body HTML for each RSS entry link.",
+    )
     args = parser.parse_args()
 
     urls = load_feed_urls(args.config)
@@ -171,7 +189,7 @@ def main() -> None:
 
     totals: Dict[str, int] = {"inserted": 0, "skipped": 0, "errors": 0}
     for url in urls:
-        stats = ingest_feed(url, source_type=args.source_type)
+        stats = ingest_feed(url, source_type=args.source_type, fetch_full_text=args.full_text)
         for key in totals:
             totals[key] += stats[key]
 

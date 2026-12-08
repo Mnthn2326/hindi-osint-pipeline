@@ -1,0 +1,22 @@
+[
+  {
+    "subreddit": "india",
+    "sort": "new",
+    "limit": 25
+  },
+  {
+    "subreddit": "IndiaSpeaks",
+    "sort": "new",
+    "limit": 25
+  },
+  {
+    "subreddit": "IndianStockMarket",
+    "sort": "new",
+    "limit": 25
+  },
+  {
+    "subreddit": "hindi",
+    "sort": "new",
+    "limit": 25
+  }
+]

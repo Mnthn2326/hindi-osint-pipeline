@@ -1,21 +1,33 @@
 """Unit tests for FastAPI endpoint handlers and response schemas in api/main.py."""
 
+import os
 import unittest
 from datetime import datetime
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from fastapi import HTTPException
 
 from api.main import (
+    EntityCreateIn,
     SourceStatusUpdateIn,
+    create_or_update_entity,
     get_entity_drift,
     get_event_impacts,
     get_pipeline_status,
+    get_stats,
+    health_check,
+    list_alerts,
     list_entities,
+    list_entity_events,
+    list_events,
     list_sources,
+    prometheus_metrics,
+    require_api_key,
+    search_events,
     update_source_status,
 )
-from db.models import Entity, Event, EventEntityConsensus, EventEntityImpact, ImpactLabel, SourceProfile
+from db.models import Entity, Event, EventEntityConsensus, EventEntityImpact, ImpactLabel, RawPost, SourceProfile
 
 
 class _FakeQuery:
@@ -40,6 +52,17 @@ class _FakeQuery:
     def distinct(self, *args, **kwargs):
         return self
 
+    def offset(self, n):
+        self._result = self._result[n:]
+        return self
+
+    def limit(self, n):
+        self._result = self._result[:n]
+        return self
+
+    def count(self):
+        return len(self._result)
+
     def first(self):
         return self._result[0] if self._result else None
 
@@ -55,6 +78,9 @@ class _FakeDB:
     def query(self, *entities):
         first_entity = entities[0]
         return _FakeQuery(self._responses.get(first_entity, []))
+
+    def execute(self, *args, **kwargs):
+        return 1
 
     def commit(self):
         self.committed = True
@@ -200,6 +226,91 @@ class TestApiMain(unittest.TestCase):
 
         p_stat = get_pipeline_status()
         self.assertIn(p_stat["state"], {"idle", "running", "completed", "failed"})
+
+    def test_pagination_search_health_stats_and_auth(self):
+        t1 = datetime(2026, 11, 28, 10, 0, 0)
+        events = [
+            SimpleNamespace(event_id=3, representative_text="तीसरी घटना"),
+            SimpleNamespace(event_id=2, representative_text="दूसरी घटना"),
+            SimpleNamespace(event_id=1, representative_text="पहली घटना"),
+        ]
+        entity = SimpleNamespace(entity_id=10, canonical_name="Reserve Bank of India", entity_type="Institution")
+        cons = SimpleNamespace(consensus_label="neutral", disagreement_score=0.0, num_sources=2)
+        db = _FakeDB(
+            {
+                Event: [(SimpleNamespace(event_id=3, representative_text="तीसरी घटना", created_at=t1), cons)],
+                Entity: [entity],
+                RawPost: [1, 2],
+                SourceProfile: [1],
+            }
+        )
+
+        self.assertEqual(health_check(db=db), {"status": "ok", "database": "connected"})
+        stats = get_stats(db=db)
+        self.assertEqual(stats["raw_posts"], 2)
+        self.assertEqual(stats["sources"], 1)
+
+        ent_events = list_entity_events(10, limit=10, offset=0, db=db)
+        self.assertEqual(len(ent_events), 1)
+        self.assertEqual(ent_events[0]["consensus_label"], "neutral")
+
+        db_events = _FakeDB({Event: list(events)})
+        paged = list_events(limit=2, offset=1, from_date=None, to_date=None, db=db_events)
+        self.assertEqual([e["event_id"] for e in paged], [2, 1])
+
+        searched = search_events(q="दूसरी", limit=10, offset=0, db=_FakeDB({Event: list(events)}))
+        self.assertEqual(len(searched), 3)  # FakeQuery ignores ilike filter; verifies handler wiring
+
+        with patch.dict(os.environ, {"OSINT_API_KEY": "secret-key"}):
+            require_api_key("secret-key")
+            with self.assertRaises(HTTPException) as ctx:
+                require_api_key("wrong-key")
+            self.assertEqual(ctx.exception.status_code, 401)
+
+    def test_list_alerts_includes_quarantined_sources(self):
+        db = _FakeDB(
+            {
+                SourceProfile: [
+                    SimpleNamespace(
+                        outlet="spin.example.com",
+                        status="blocked",
+                        trust_score=0.15,
+                        drift_incidents=5,
+                    )
+                ],
+                Entity: [],
+            }
+        )
+        alerts = list_alerts(threshold=0.65, db=db)
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["alert_type"], "QUARANTINED_SOURCE")
+
+    def test_prometheus_metrics_and_entity_upsert(self):
+        existing_ent = SimpleNamespace(
+            entity_id=7,
+            canonical_name="SEBI",
+            entity_type="Regulator",
+            aliases=["सेबी"],
+        )
+        db = _FakeDB(
+            {
+                RawPost: [1, 2, 3],
+                Event: [1],
+                Entity: [existing_ent],
+                SourceProfile: [SimpleNamespace(status="blocked")],
+            }
+        )
+        metrics_txt = prometheus_metrics(db=db)
+        self.assertIn("osint_raw_posts_total 3", metrics_txt)
+        self.assertIn("osint_sources_blocked_total 1", metrics_txt)
+
+        updated = create_or_update_entity(
+            EntityCreateIn(canonical_name="SEBI", entity_type="Regulator", aliases=["SEBI", "सेबी"]),
+            db=db,
+        )
+        self.assertTrue(db.committed)
+        self.assertEqual(updated["entity_id"], 7)
+        self.assertIn("SEBI", existing_ent.aliases)
 
 
 if __name__ == "__main__":

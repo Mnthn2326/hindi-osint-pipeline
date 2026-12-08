@@ -2,6 +2,7 @@
 
 import unittest
 
+from impact.classify import compute_continuous_sentiment
 from impact.evidence import extract_evidence_sentence, split_sentences
 
 
@@ -24,6 +25,16 @@ class TestEvidence(unittest.TestCase):
 
     def test_extract_evidence_empty(self):
         self.assertEqual(extract_evidence_sentence("", ["RBI"]), "")
+
+    def test_compute_continuous_sentiment(self):
+        score = compute_continuous_sentiment(
+            ["सकारात्मक", "तटस्थ", "नकारात्मक"], [0.82, 0.12, 0.06]
+        )
+        self.assertAlmostEqual(score, 0.76, places=4)
+        neg_score = compute_continuous_sentiment(
+            ["नकारात्मक", "तटस्थ", "सकारात्मक"], [0.90, 0.05, 0.05]
+        )
+        self.assertAlmostEqual(neg_score, -0.85, places=4)
 
 
 if __name__ == "__main__":

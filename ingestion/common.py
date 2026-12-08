@@ -2,9 +2,12 @@
 
 import hashlib
 import logging
+import os
+import re
 from typing import Any, Dict, List
 from urllib.parse import urlparse
 
+import requests
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from db.models import RawPost, SessionLocal, SourceProfile
@@ -29,6 +32,64 @@ def extract_outlet(source_id: str) -> str:
     if host.startswith("www."):
         host = host[4:]
     return host
+
+
+_ARTICLE_HEADERS = {
+    "User-Agent": "HindiOSINTBot/1.1 (+https://github.com/Mnthn2326/hindi-osint-pipeline)"
+}
+
+
+def should_fetch_full_text(explicit: bool | None = None) -> bool:
+    """Return whether full-article HTML fetching is enabled."""
+    if explicit is not None:
+        return explicit
+    return os.getenv("INGEST_FULL_TEXT", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def extract_article_body_from_html(
+    html_content: str,
+    min_length: int = 120,
+    max_chars: int = 4000,
+) -> str:
+    """Extract main paragraph text from an HTML page, returning '' if too short."""
+    if not html_content:
+        return ""
+    try:
+        from bs4 import BeautifulSoup
+
+        soup = BeautifulSoup(html_content, "html.parser")
+        for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "aside"]):
+            tag.decompose()
+
+        container = soup.find("article") or soup
+        paragraphs = [
+            re.sub(r"\s+", " ", p.get_text(" ", strip=True))
+            for p in container.find_all("p")
+        ]
+        body = " ".join(p for p in paragraphs if len(p) >= 25)
+    except Exception:
+        body = re.sub(r"<[^>]+>", " ", html_content)
+        body = re.sub(r"\s+", " ", body).strip()
+
+    if len(body) < min_length:
+        return ""
+    return body[:max_chars].strip()
+
+
+def fetch_article_text(url: str, timeout: int = 6) -> str:
+    """Best-effort fetch and extract article body text from a URL."""
+    if not url or not url.startswith(("http://", "https://")):
+        return ""
+    try:
+        resp = requests.get(url, headers=_ARTICLE_HEADERS, timeout=timeout)
+        resp.raise_for_status()
+        content_type = resp.headers.get("Content-Type", "").lower()
+        if "html" not in content_type and "xml" not in content_type and content_type:
+            return ""
+        return extract_article_body_from_html(resp.text)
+    except Exception as exc:
+        logger.debug("Full-text fetch skipped for %s: %s", url, exc)
+        return ""
 
 
 def is_outlet_blocked(session, outlet: str) -> bool:

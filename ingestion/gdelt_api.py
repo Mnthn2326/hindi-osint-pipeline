@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from ingestion.common import insert_entries
+from ingestion.common import fetch_article_text, insert_entries, should_fetch_full_text
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,7 +42,10 @@ def parse_gdelt_date(seendate: Optional[str]) -> Optional[datetime]:
     return None
 
 
-def gdelt_articles_to_entries(articles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def gdelt_articles_to_entries(
+    articles: List[Dict[str, Any]],
+    fetch_full_text: bool = False,
+) -> List[Dict[str, Any]]:
     """Normalize GDELT article objects into insert_entries format."""
     normalized: List[Dict[str, Any]] = []
     for art in articles:
@@ -50,11 +53,16 @@ def gdelt_articles_to_entries(articles: List[Dict[str, Any]]) -> List[Dict[str, 
         url = (art.get("url") or "").strip()
         if not title or not url:
             continue
+        raw_text = title
+        if fetch_full_text:
+            body = fetch_article_text(url)
+            if body:
+                raw_text = f"{title}\n\n{body}"
         normalized.append(
             {
                 "title": title,
                 "link": url,
-                "raw_text": title,
+                "raw_text": raw_text,
                 "published_at": parse_gdelt_date(art.get("seendate")),
             }
         )
@@ -97,11 +105,13 @@ def ingest_gdelt(
     query: str = "भारत OR आरबीआई OR बाजार OR बैंक",
     timespan: str = "14d",
     maxrecords: int = 100,
+    fetch_full_text: Optional[bool] = None,
 ) -> Dict[str, int]:
     """Fetch and insert GDELT historical Hindi news into raw_posts."""
     articles = fetch_gdelt_articles(query=query, timespan=timespan, maxrecords=maxrecords)
     logger.info("Fetched %d articles from GDELT (timespan=%s).", len(articles), timespan)
-    entries = gdelt_articles_to_entries(articles)
+    use_full = should_fetch_full_text(fetch_full_text)
+    entries = gdelt_articles_to_entries(articles, fetch_full_text=use_full)
     stats = insert_entries(entries, source_type="gdelt")
     logger.info(
         "GDELT DONE — inserted: %d, skipped: %d, errors: %d",
@@ -119,9 +129,20 @@ def main() -> None:
     )
     parser.add_argument("--timespan", default="14d", help="GDELT timespan (e.g. 7d, 14d, 30d).")
     parser.add_argument("--maxrecords", type=int, default=100, help="Max articles (1-250).")
+    parser.add_argument(
+        "--full-text",
+        action="store_true",
+        default=None,
+        help="Fetch full article body HTML for each GDELT link.",
+    )
     args = parser.parse_args()
 
-    ingest_gdelt(query=args.query, timespan=args.timespan, maxrecords=args.maxrecords)
+    ingest_gdelt(
+        query=args.query,
+        timespan=args.timespan,
+        maxrecords=args.maxrecords,
+        fetch_full_text=args.full_text,
+    )
 
 
 if __name__ == "__main__":
