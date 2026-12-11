@@ -1,0 +1,34 @@
+{
+  "experiment_name": "sacred_consensus_ablation_and_hyperparameter_sensitivity",
+  "validation_seeds": [11, 22, 33],
+  "test_seeds": [42, 101, 202],
+  "real_curated_path": "research/datasets/consensus_real_curated.json",
+  "events_per_stream": 55,
+  "num_outlets": 10,
+  "ablation_variants": [
+    "complete",
+    "no_adaptive_trust",
+    "no_ema_evolution",
+    "no_outlet_dedup",
+    "no_syndication_det",
+    "no_confidence_weight",
+    "no_disagreement_entropy",
+    "no_quarantine",
+    "no_recovery"
+  ],
+  "sensitivity_grids": {
+    "ema_alpha": [0.05, 0.10, 0.15, 0.25, 0.40, 0.60],
+    "trust_auth_threshold": [0.55, 0.60, 0.65, 0.75, 0.85],
+    "trust_block_threshold": [0.20, 0.30, 0.40, 0.50, 0.60],
+    "branch_deviation_threshold": [0.40, 0.60, 0.85, 1.10, 1.40],
+    "mixed_disagreement_threshold": [0.45, 0.55, 0.65, 0.75, 0.85]
+  },
+  "sci_weight_candidates": [
+    {"name": "default_0.35_0.25_0.20_0.20", "weights": [0.35, 0.25, 0.20, 0.20]},
+    {"name": "uniform_0.25_0.25_0.25_0.25", "weights": [0.25, 0.25, 0.25, 0.25]},
+    {"name": "severity_heavy_0.50_0.25_0.15_0.10", "weights": [0.50, 0.25, 0.15, 0.10]},
+    {"name": "drift_aware_0.30_0.40_0.15_0.15", "weights": [0.30, 0.40, 0.15, 0.15]},
+    {"name": "controversy_aware_0.30_0.20_0.20_0.30", "weights": [0.30, 0.20, 0.20, 0.30]},
+    {"name": "no_sci_severity_only_1_0_0_0", "weights": [1.00, 0.00, 0.00, 0.00]}
+  ]
+}

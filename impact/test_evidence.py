@@ -3,7 +3,7 @@
 import unittest
 
 from impact.classify import compute_continuous_sentiment
-from impact.evidence import extract_evidence_sentence, split_sentences
+from impact.evidence import extract_entity_context, extract_evidence_sentence, split_sentences
 
 
 class TestEvidence(unittest.TestCase):
@@ -35,6 +35,42 @@ class TestEvidence(unittest.TestCase):
             ["नकारात्मक", "तटस्थ", "सकारात्मक"], [0.90, 0.05, 0.05]
         )
         self.assertAlmostEqual(neg_score, -0.85, places=4)
+
+    def test_extract_entity_context_modes_and_multi_entity_separation(self):
+        article = (
+            "अंतरराष्ट्रीय बाजार में कच्चा तेल 92 डॉलर पर पहुंचा। "
+            "तेल उत्पादक कंपनी ओएनजीसी के मुनाफे में जोरदार बढ़ोतरी हुई। "
+            "निवेशकों ने ऊर्जा शेयर खरीदे। "
+            "जेट ईंधन महंगा होने से विमानन क्षेत्र की लागत बढ़ी और मुनाफे पर दबाव है। "
+            "आईटी सेक्टर पर इसका कोई असर नहीं पड़ा।"
+        )
+        ctx_full = extract_entity_context(article, ["विमानन", "Aviation Sector"], mode="full")
+        ctx_target = extract_entity_context(article, ["विमानन", "Aviation Sector"], mode="target_sentence")
+        ctx_win = extract_entity_context(article, ["विमानन", "Aviation Sector"], mode="window", window_before=1, window_after=1)
+
+        self.assertIn("ओएनजीसी", ctx_full.context_text)
+        self.assertNotIn("ओएनजीसी", ctx_target.context_text)
+        self.assertIn("विमानन", ctx_target.context_text)
+        self.assertEqual(ctx_target.evidence_sentence, ctx_win.evidence_sentence)
+        self.assertNotIn("ओएनजीसी", ctx_win.context_text)
+        self.assertIn("विमानन", ctx_win.context_text)
+
+    def test_window_preserves_trailing_negation_and_preceding_attribution(self):
+        article = (
+            "वित्त मंत्रालय के वरिष्ठ अधिकारियों ने बताया: "
+            "समीक्षा बैठक में पेटीएम के अनुपालन की जांच की गई। "
+            "कंपनी ने सभी सेवाएं सामान्य रहने का दावा किया। "
+            "हालांकि केंद्रीय बैंक ने नए ग्राहकों पर रोक बरकरार रखी।"
+        )
+        # Mention of पेटीएम is at index 1; index 0 is attribution lead, index 3 is trailing contrast ('हालांकि')
+        ctx = extract_entity_context(article, ["पेटीएम", "Paytm"], mode="window", window_before=1, window_after=1)
+        self.assertIn("अधिकारियों ने बताया", ctx.context_text)
+        self.assertIn("हालांकि केंद्रीय बैंक", ctx.context_text)
+
+    def test_short_alias_boundary_safety(self):
+        article = "आपके शहर में मौसम सामान्य है। आज आप पार्टी ने नई घोषणा की।"
+        ev = extract_evidence_sentence(article, ["आप"])
+        self.assertEqual(ev, "आज आप पार्टी ने नई घोषणा की।")
 
 
 if __name__ == "__main__":

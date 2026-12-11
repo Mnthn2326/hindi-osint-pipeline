@@ -1,0 +1,25 @@
+{
+  "experiment_name": "sacred_consensus_vs_truth_discovery_baselines",
+  "seeds": [42, 101, 202, 303, 404],
+  "real_curated_path": "research/datasets/consensus_real_curated.json",
+  "events_per_regime": 40,
+  "warmup_events": 10,
+  "missing_observation_prob": 0.20,
+  "regimes": [
+    "syndicated_duplication",
+    "correlated_faction",
+    "truthful_minority",
+    "adversarial_sensationalist",
+    "sudden_corruption_recovery",
+    "genuine_mixed_disagreement"
+  ],
+  "methods": [
+    "majority_voting",
+    "confidence_weighted",
+    "dawid_skene",
+    "truthfinder",
+    "crh",
+    "sacred_consensus_v1",
+    "sacred_consensus_v2"
+  ]
+}

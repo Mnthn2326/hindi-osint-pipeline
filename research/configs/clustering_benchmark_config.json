@@ -1,0 +1,58 @@
+{
+  "experiment_name": "hindi_news_event_clustering_benchmark",
+  "seed": 42,
+  "gold_dataset_path": "research_dataset/annotations/event_clustering_gold.jsonl",
+  "split": {
+    "strategy": "event_disjoint_stratified",
+    "dev_event_ids": [
+      "ev_nipah",
+      "ev_weather_dec",
+      "ev_akhilesh_rammandir",
+      "ev_vande_bharat",
+      "ev_ews_sc",
+      "ev_bihar_expressway",
+      "ev_bishnoi",
+      "ev_gujarat_amendment",
+      "ev_delimitation_nov",
+      "ev_india_bloc_nov"
+    ],
+    "notes": "Disjoint by gold_event_id to prevent event-level leakage; dev tunes thresholds, test (15 events) reports final unbiased performance."
+  },
+  "encoders": {
+    "tfidf": {
+      "type": "tfidf",
+      "analyzer": "char_wb",
+      "ngram_range": [3, 5],
+      "sublinear_tf": true,
+      "max_features": 20000
+    },
+    "hindi_sbert": {
+      "type": "sentence_transformer",
+      "model_name": "l3cube-pune/hindi-sentence-bert-nli"
+    },
+    "multilingual_sbert": {
+      "type": "sentence_transformer",
+      "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    }
+  },
+  "algorithms": {
+    "existing_umap_hdbscan": {
+      "umap_n_neighbors": 5,
+      "umap_n_components": 5,
+      "umap_metric": "cosine",
+      "hdbscan_min_cluster_size": 3,
+      "hdbscan_metric": "euclidean",
+      "noise_handling": "each_-1_as_singleton"
+    },
+    "agglomerative": {
+      "linkage": "average",
+      "metric": "precomputed",
+      "dev_distance_threshold_grid": [0.35, 0.45, 0.55, 0.62, 0.68, 0.72, 0.78, 0.85]
+    },
+    "incremental": {
+      "dev_sim_threshold_grid": [0.15, 0.20, 0.25, 0.30, 0.35, 0.45, 0.55, 0.78],
+      "seed_ratio": 0.4,
+      "temporal_modes": ["unbounded", "fixed_72h", "fixed_168h", "adaptive"]
+    }
+  }
+}

@@ -13,7 +13,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Qu
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
-from sqlalchemy import desc, text
+from sqlalchemy import and_, desc, or_, text
 from sqlalchemy.orm import Session, joinedload
 
 from alerts.notify import collect_active_alerts
@@ -38,7 +38,7 @@ from db.models import (
     SourceProfile,
 )
 from impact.evidence import extract_evidence_sentence
-from ingestion.common import extract_outlet
+from ingestion.common import extract_outlet, normalize_outlet_identity
 
 def _utc_now() -> datetime:
     """Return current naive UTC datetime matching Postgres DateTime columns."""
@@ -365,14 +365,31 @@ def get_event_impacts(event_id: int, db: Session = Depends(get_db)):
     # Fetch all impacts, source texts, and timestamps for this event in a single query
     all_impacts = (
         db.query(EventEntityImpact, RawPost.cleaned_text, RawPost.published_at)
-        .join(RawPost, EventEntityImpact.source_id == RawPost.source_id)
+        .join(
+            RawPost,
+            or_(
+                and_(
+                    EventEntityImpact.post_id.is_not(None),
+                    EventEntityImpact.post_id == RawPost.post_id,
+                ),
+                and_(
+                    EventEntityImpact.post_id.is_(None),
+                    EventEntityImpact.source_id == RawPost.source_id,
+                ),
+            ),
+        )
         .filter(EventEntityImpact.event_id == event_id)
         .all()
     )
 
-    # Group impacts by entity_id
+    # Group impacts by entity_id (deduped against legacy source_id fan-out)
     impacts_by_entity = defaultdict(list)
+    seen_event_impacts = set()
     for imp, text, published_at in all_impacts:
+        ikey = (imp.entity_id, getattr(imp, "post_id", None) or imp.source_id)
+        if ikey in seen_event_impacts:
+            continue
+        seen_event_impacts.add(ikey)
         impacts_by_entity[imp.entity_id].append((imp, text, published_at))
 
     entities_out = []
@@ -385,13 +402,15 @@ def get_event_impacts(event_id: int, db: Session = Depends(get_db)):
         sources_out = []
         for imp, text, published_at in impacts:
             clean_txt = text or ""
+            outlet = getattr(imp, "outlet", None) or normalize_outlet_identity(imp.source_id)
+            stored_evidence = getattr(imp, "evidence_sentence", None)
             sources_out.append({
                 "source_id": imp.source_id,
-                "outlet": extract_outlet(imp.source_id),
+                "outlet": outlet,
                 "impact_label": imp.impact_label.name,
                 "confidence": imp.confidence,
                 "source_text": clean_txt,
-                "evidence_sentence": extract_evidence_sentence(clean_txt, aliases),
+                "evidence_sentence": stored_evidence or extract_evidence_sentence(clean_txt, aliases),
                 "published_at": published_at,
             })
 
@@ -547,7 +566,19 @@ def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
     rows = (
         db.query(EventEntityImpact, Event, RawPost.cleaned_text, RawPost.published_at)
         .join(Event, Event.event_id == EventEntityImpact.event_id)
-        .outerjoin(RawPost, EventEntityImpact.source_id == RawPost.source_id)
+        .outerjoin(
+            RawPost,
+            or_(
+                and_(
+                    EventEntityImpact.post_id.is_not(None),
+                    EventEntityImpact.post_id == RawPost.post_id,
+                ),
+                and_(
+                    EventEntityImpact.post_id.is_(None),
+                    EventEntityImpact.source_id == RawPost.source_id,
+                ),
+            ),
+        )
         .filter(EventEntityImpact.entity_id == entity_id)
         .all()
     )
@@ -569,13 +600,19 @@ def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
 
     grouped = defaultdict(list)
     event_meta = {}
+    seen_drift_impacts = set()
     for imp, event, cleaned_text, published_at in rows:
         ts = published_at or event.created_at
-        grouped[event.event_id].append((imp, cleaned_text or "", ts))
         if event.event_id not in event_meta:
             event_meta[event.event_id] = (event.representative_text, ts)
         elif ts < event_meta[event.event_id][1]:
             event_meta[event.event_id] = (event.representative_text, ts)
+
+        dkey = (event.event_id, getattr(imp, "post_id", None) or imp.source_id)
+        if dkey in seen_drift_impacts:
+            continue
+        seen_drift_impacts.add(dkey)
+        grouped[event.event_id].append((imp, cleaned_text or "", ts))
 
     ordered_event_ids = sorted(grouped.keys(), key=lambda eid: (event_meta[eid][1], eid))
 
@@ -588,7 +625,7 @@ def get_entity_drift(entity_id: int, db: Session = Depends(get_db)):
         items = grouped[eid]
         labels = [imp.impact_label.name for imp, _, _ in items]
         confs = [imp.confidence if imp.confidence is not None else 0.5 for imp, _, _ in items]
-        outlets = [extract_outlet(imp.source_id) for imp, _, _ in items]
+        outlets = [getattr(imp, "outlet", None) or normalize_outlet_identity(imp.source_id) for imp, _, _ in items]
 
         weights = []
         statuses = []

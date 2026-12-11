@@ -31,6 +31,7 @@ from db.models import (
     SourceProfile,
     engine,
 )
+from ingestion.common import normalize_outlet_identity
 
 logging.basicConfig(
     level=logging.INFO,
@@ -246,8 +247,10 @@ def seed_demo() -> None:
                 txt = art["text"]
                 c_hash = hashlib.sha256(art["source_id"].encode("utf-8")).hexdigest()
                 t_hash = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+                outlet = normalize_outlet_identity(art["source_id"])
                 post = RawPost(
                     source_id=art["source_id"],
+                    outlet=outlet,
                     source_type="news",
                     raw_text=txt,
                     cleaned_text=txt,
@@ -266,8 +269,11 @@ def seed_demo() -> None:
                             event_id=event.event_id,
                             entity_id=entity_cache[cname].entity_id,
                             source_id=art["source_id"],
+                            post_id=post.post_id,
+                            outlet=outlet,
                             impact_label=ImpactLabel[lbl_str],
                             confidence=conf,
+                            context_mode="seed",
                         )
                     )
 

@@ -1,0 +1,875 @@
+{
+  "experiment_name": "hindi_news_entity_extraction_resolution_benchmark",
+  "seed": 42,
+  "dataset": {
+    "num_articles": 28,
+    "num_gold_mentions": 141,
+    "dictionary_entities": 200
+  },
+  "live_results": {
+    "dict_unguarded": {
+      "micro": {
+        "precision": 0.8028,
+        "recall": 0.4711,
+        "f1": 0.5938,
+        "tp": 57,
+        "fp": 14,
+        "fn": 64
+      },
+      "macro_f1": 0.5229,
+      "per_type": {
+        "PER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 25
+        },
+        "ORG": {
+          "precision": 0.88,
+          "recall": 0.5116,
+          "f1": 0.6471,
+          "tp": 22,
+          "fp": 3,
+          "fn": 21
+        },
+        "LOC": {
+          "precision": 0.8077,
+          "recall": 0.5676,
+          "f1": 0.6667,
+          "tp": 21,
+          "fp": 5,
+          "fn": 16
+        },
+        "DOMAIN": {
+          "precision": 0.7,
+          "recall": 0.875,
+          "f1": 0.7778,
+          "tp": 14,
+          "fp": 6,
+          "fn": 2
+        }
+      },
+      "entity_resolution_accuracy": 0.9048,
+      "in_dict_hits": 57,
+      "in_dict_total": 63,
+      "wrong_canonical_errors": 1,
+      "oov_coverage": 0.0,
+      "oov_hits": 0,
+      "oov_total": 58,
+      "slice_recall": {
+        "ambiguous_alias": {
+          "hits": 14,
+          "total": 14,
+          "recall": 1.0
+        },
+        "short_entity": {
+          "hits": 25,
+          "total": 32,
+          "recall": 0.7812
+        },
+        "hindi_transliteration": {
+          "hits": 19,
+          "total": 39,
+          "recall": 0.4872
+        },
+        "code_mixed": {
+          "hits": 50,
+          "total": 101,
+          "recall": 0.495
+        },
+        "oov_unseen": {
+          "hits": 0,
+          "total": 58,
+          "recall": 0.0
+        },
+        "canonical_mismatch_hazard": {
+          "hits": 3,
+          "total": 10,
+          "recall": 0.3
+        }
+      },
+      "error_categories": {
+        "fn_oov_unseen": 58,
+        "fp_spurious_other": 11,
+        "fp_ambiguous_word_trap": 2,
+        "fn_surface_variation_or_translit": 4,
+        "fn_other_missed": 2,
+        "fp_canonical_mismatch": 1
+      },
+      "error_examples": {
+        "fn_oov_unseen": [
+          {
+            "short_id": "c2710138a3",
+            "gold": "BBC Hindi",
+            "surfaces": [
+              "बीबीसी हिन्दी"
+            ]
+          },
+          {
+            "short_id": "c2710138a3",
+            "gold": "Nitin Srivastava",
+            "surfaces": [
+              "नितिन श्रीवास्तव"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Aligarh Muslim University",
+            "surfaces": [
+              "Aligarh Muslim University",
+              "AMU"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Strachey Hall",
+            "surfaces": [
+              "Strachey Hall"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Sir Syed Ahmed Khan",
+            "surfaces": [
+              "सर सैयद अहमद खान"
+            ]
+          }
+        ],
+        "fp_spurious_other": [
+          {
+            "short_id": "f304149638",
+            "predicted": "USD/INR",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "339108459d",
+            "predicted": "India",
+            "type": "LOC"
+          },
+          {
+            "short_id": "ebce62dad4",
+            "predicted": "United States",
+            "type": "LOC"
+          },
+          {
+            "short_id": "67a857553b",
+            "predicted": "Banking Sector",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "1fcc1d7bef",
+            "predicted": "Banking Sector",
+            "type": "DOMAIN"
+          }
+        ],
+        "fp_ambiguous_word_trap": [
+          {
+            "short_id": "f304149638",
+            "predicted": "Gold",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "predicted": "Power Sector",
+            "type": "DOMAIN"
+          }
+        ],
+        "fn_surface_variation_or_translit": [
+          {
+            "short_id": "33587ce5b8",
+            "gold": "MCX",
+            "surfaces": [
+              "मल्टी कमोडिटी एक्सचेंज"
+            ]
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "gold": "Renewable Energy",
+            "surfaces": [
+              "रूफटॉप सोलर"
+            ]
+          },
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "Repo Rate",
+            "surfaces": [
+              "ब्याज दरें"
+            ]
+          },
+          {
+            "short_id": "c799fd0939",
+            "gold": "NCP (Sharadchandra Pawar)",
+            "surfaces": [
+              "NCP",
+              "एनसीपी"
+            ]
+          }
+        ],
+        "fn_other_missed": [
+          {
+            "short_id": "67a857553b",
+            "gold": "Yes Bank",
+            "surfaces": [
+              "YES बैंक"
+            ]
+          },
+          {
+            "short_id": "d7e306fa09",
+            "gold": "INDIA Bloc",
+            "surfaces": [
+              "INDIA गठबंधन"
+            ]
+          }
+        ],
+        "fp_canonical_mismatch": [
+          {
+            "short_id": "437a046cd2",
+            "predicted": "Tata Group",
+            "type": "ORG"
+          }
+        ]
+      }
+    },
+    "dict_only": {
+      "micro": {
+        "precision": 0.8261,
+        "recall": 0.4711,
+        "f1": 0.6,
+        "tp": 57,
+        "fp": 12,
+        "fn": 64
+      },
+      "macro_f1": 0.5343,
+      "per_type": {
+        "PER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 25
+        },
+        "ORG": {
+          "precision": 0.88,
+          "recall": 0.5116,
+          "f1": 0.6471,
+          "tp": 22,
+          "fp": 3,
+          "fn": 21
+        },
+        "LOC": {
+          "precision": 0.8077,
+          "recall": 0.5676,
+          "f1": 0.6667,
+          "tp": 21,
+          "fp": 5,
+          "fn": 16
+        },
+        "DOMAIN": {
+          "precision": 0.7778,
+          "recall": 0.875,
+          "f1": 0.8235,
+          "tp": 14,
+          "fp": 4,
+          "fn": 2
+        }
+      },
+      "entity_resolution_accuracy": 0.9048,
+      "in_dict_hits": 57,
+      "in_dict_total": 63,
+      "wrong_canonical_errors": 1,
+      "oov_coverage": 0.0,
+      "oov_hits": 0,
+      "oov_total": 58,
+      "slice_recall": {
+        "ambiguous_alias": {
+          "hits": 14,
+          "total": 14,
+          "recall": 1.0
+        },
+        "short_entity": {
+          "hits": 25,
+          "total": 32,
+          "recall": 0.7812
+        },
+        "hindi_transliteration": {
+          "hits": 19,
+          "total": 39,
+          "recall": 0.4872
+        },
+        "code_mixed": {
+          "hits": 50,
+          "total": 101,
+          "recall": 0.495
+        },
+        "oov_unseen": {
+          "hits": 0,
+          "total": 58,
+          "recall": 0.0
+        },
+        "canonical_mismatch_hazard": {
+          "hits": 3,
+          "total": 10,
+          "recall": 0.3
+        }
+      },
+      "error_categories": {
+        "fn_oov_unseen": 58,
+        "fp_spurious_other": 11,
+        "fn_surface_variation_or_translit": 4,
+        "fn_other_missed": 2,
+        "fp_canonical_mismatch": 1
+      },
+      "error_examples": {
+        "fn_oov_unseen": [
+          {
+            "short_id": "c2710138a3",
+            "gold": "BBC Hindi",
+            "surfaces": [
+              "बीबीसी हिन्दी"
+            ]
+          },
+          {
+            "short_id": "c2710138a3",
+            "gold": "Nitin Srivastava",
+            "surfaces": [
+              "नितिन श्रीवास्तव"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Aligarh Muslim University",
+            "surfaces": [
+              "Aligarh Muslim University",
+              "AMU"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Strachey Hall",
+            "surfaces": [
+              "Strachey Hall"
+            ]
+          },
+          {
+            "short_id": "8cb492a68e",
+            "gold": "Sir Syed Ahmed Khan",
+            "surfaces": [
+              "सर सैयद अहमद खान"
+            ]
+          }
+        ],
+        "fp_spurious_other": [
+          {
+            "short_id": "f304149638",
+            "predicted": "USD/INR",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "339108459d",
+            "predicted": "India",
+            "type": "LOC"
+          },
+          {
+            "short_id": "ebce62dad4",
+            "predicted": "United States",
+            "type": "LOC"
+          },
+          {
+            "short_id": "67a857553b",
+            "predicted": "Banking Sector",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "1fcc1d7bef",
+            "predicted": "Banking Sector",
+            "type": "DOMAIN"
+          }
+        ],
+        "fn_surface_variation_or_translit": [
+          {
+            "short_id": "33587ce5b8",
+            "gold": "MCX",
+            "surfaces": [
+              "मल्टी कमोडिटी एक्सचेंज"
+            ]
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "gold": "Renewable Energy",
+            "surfaces": [
+              "रूफटॉप सोलर"
+            ]
+          },
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "Repo Rate",
+            "surfaces": [
+              "ब्याज दरें"
+            ]
+          },
+          {
+            "short_id": "c799fd0939",
+            "gold": "NCP (Sharadchandra Pawar)",
+            "surfaces": [
+              "NCP",
+              "एनसीपी"
+            ]
+          }
+        ],
+        "fn_other_missed": [
+          {
+            "short_id": "67a857553b",
+            "gold": "Yes Bank",
+            "surfaces": [
+              "YES बैंक"
+            ]
+          },
+          {
+            "short_id": "d7e306fa09",
+            "gold": "INDIA Bloc",
+            "surfaces": [
+              "INDIA गठबंधन"
+            ]
+          }
+        ],
+        "fp_canonical_mismatch": [
+          {
+            "short_id": "437a046cd2",
+            "predicted": "Tata Group",
+            "type": "ORG"
+          }
+        ]
+      }
+    }
+  },
+  "resolution_layer_diagnostic": {
+    "resolution_diag_per_org_loc_only": {
+      "micro": {
+        "precision": 0.934,
+        "recall": 0.8182,
+        "f1": 0.8722,
+        "tp": 99,
+        "fp": 7,
+        "fn": 22
+      },
+      "macro_f1": 0.7125,
+      "per_type": {
+        "PER": {
+          "precision": 1.0,
+          "recall": 0.96,
+          "f1": 0.9796,
+          "tp": 24,
+          "fp": 0,
+          "fn": 1
+        },
+        "ORG": {
+          "precision": 0.8837,
+          "recall": 0.8837,
+          "f1": 0.8837,
+          "tp": 38,
+          "fp": 5,
+          "fn": 5
+        },
+        "LOC": {
+          "precision": 0.9737,
+          "recall": 1.0,
+          "f1": 0.9867,
+          "tp": 37,
+          "fp": 1,
+          "fn": 0
+        },
+        "DOMAIN": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 16
+        }
+      },
+      "entity_resolution_accuracy": 0.6984,
+      "in_dict_hits": 44,
+      "in_dict_total": 63,
+      "wrong_canonical_errors": 1,
+      "oov_coverage": 0.9483,
+      "oov_hits": 55,
+      "oov_total": 58,
+      "slice_recall": {
+        "ambiguous_alias": {
+          "hits": 6,
+          "total": 14,
+          "recall": 0.4286
+        },
+        "short_entity": {
+          "hits": 28,
+          "total": 32,
+          "recall": 0.875
+        },
+        "hindi_transliteration": {
+          "hits": 32,
+          "total": 39,
+          "recall": 0.8205
+        },
+        "code_mixed": {
+          "hits": 79,
+          "total": 101,
+          "recall": 0.7822
+        },
+        "oov_unseen": {
+          "hits": 55,
+          "total": 58,
+          "recall": 0.9483
+        },
+        "canonical_mismatch_hazard": {
+          "hits": 2,
+          "total": 10,
+          "recall": 0.2
+        }
+      },
+      "error_categories": {
+        "fn_other_missed": 10,
+        "fn_surface_variation_or_translit": 9,
+        "fp_spurious_other": 6,
+        "fn_oov_unseen": 3,
+        "fp_canonical_mismatch": 1
+      },
+      "error_examples": {
+        "fn_other_missed": [
+          {
+            "short_id": "756d84dc95",
+            "gold": "Energy Sector",
+            "surfaces": [
+              "ऊर्जा"
+            ]
+          },
+          {
+            "short_id": "33587ce5b8",
+            "gold": "Gold",
+            "surfaces": [
+              "सोना",
+              "Gold"
+            ]
+          },
+          {
+            "short_id": "8a6391e23e",
+            "gold": "Repo Rate",
+            "surfaces": [
+              "ब्याज दर"
+            ]
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "gold": "Energy Sector",
+            "surfaces": [
+              "ऊर्जा"
+            ]
+          },
+          {
+            "short_id": "f0e636fccc",
+            "gold": "Monsoon and Rainfall",
+            "surfaces": [
+              "बारिश"
+            ]
+          }
+        ],
+        "fn_surface_variation_or_translit": [
+          {
+            "short_id": "33587ce5b8",
+            "gold": "MCX",
+            "surfaces": [
+              "मल्टी कमोडिटी एक्सचेंज"
+            ]
+          },
+          {
+            "short_id": "8a6391e23e",
+            "gold": "Gold",
+            "surfaces": [
+              "Gold",
+              "सोने"
+            ]
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "gold": "Renewable Energy",
+            "surfaces": [
+              "रूफटॉप सोलर"
+            ]
+          },
+          {
+            "short_id": "bf595d15a3",
+            "gold": "Students and Job Aspirants",
+            "surfaces": [
+              "छात्रों",
+              "छात्र"
+            ]
+          },
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "Repo Rate",
+            "surfaces": [
+              "ब्याज दरें"
+            ]
+          }
+        ],
+        "fp_spurious_other": [
+          {
+            "short_id": "33587ce5b8",
+            "predicted": "मल्टी कमोडिटी एक्सचेंज",
+            "type": "ORG"
+          },
+          {
+            "short_id": "c799fd0939",
+            "predicted": "NCP",
+            "type": "ORG"
+          },
+          {
+            "short_id": "c799fd0939",
+            "predicted": "एनसीपी",
+            "type": "ORG"
+          },
+          {
+            "short_id": "67a857553b",
+            "predicted": "Banking Sector",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "d7e306fa09",
+            "predicted": "India",
+            "type": "LOC"
+          }
+        ],
+        "fn_oov_unseen": [
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "US Federal Reserve",
+            "surfaces": [
+              "अमेरिकी फेडरल रिजर्व"
+            ]
+          },
+          {
+            "short_id": "c799fd0939",
+            "gold": "Sharad Pawar",
+            "surfaces": [
+              "शरद पवार"
+            ]
+          },
+          {
+            "short_id": "437a046cd2",
+            "gold": "Tata Sons",
+            "surfaces": [
+              "टाटा संस"
+            ]
+          }
+        ],
+        "fp_canonical_mismatch": [
+          {
+            "short_id": "437a046cd2",
+            "predicted": "Tata Group",
+            "type": "ORG"
+          }
+        ]
+      }
+    },
+    "resolution_diag_hybrid": {
+      "micro": {
+        "precision": 0.876,
+        "recall": 0.9339,
+        "f1": 0.904,
+        "tp": 113,
+        "fp": 16,
+        "fn": 8
+      },
+      "macro_f1": 0.9009,
+      "per_type": {
+        "PER": {
+          "precision": 1.0,
+          "recall": 0.96,
+          "f1": 0.9796,
+          "tp": 24,
+          "fp": 0,
+          "fn": 1
+        },
+        "ORG": {
+          "precision": 0.8444,
+          "recall": 0.8837,
+          "f1": 0.8636,
+          "tp": 38,
+          "fp": 7,
+          "fn": 5
+        },
+        "LOC": {
+          "precision": 0.881,
+          "recall": 1.0,
+          "f1": 0.9367,
+          "tp": 37,
+          "fp": 5,
+          "fn": 0
+        },
+        "DOMAIN": {
+          "precision": 0.7778,
+          "recall": 0.875,
+          "f1": 0.8235,
+          "tp": 14,
+          "fp": 4,
+          "fn": 2
+        }
+      },
+      "entity_resolution_accuracy": 0.9206,
+      "in_dict_hits": 58,
+      "in_dict_total": 63,
+      "wrong_canonical_errors": 1,
+      "oov_coverage": 0.9483,
+      "oov_hits": 55,
+      "oov_total": 58,
+      "slice_recall": {
+        "ambiguous_alias": {
+          "hits": 14,
+          "total": 14,
+          "recall": 1.0
+        },
+        "short_entity": {
+          "hits": 32,
+          "total": 32,
+          "recall": 1.0
+        },
+        "hindi_transliteration": {
+          "hits": 35,
+          "total": 39,
+          "recall": 0.8974
+        },
+        "code_mixed": {
+          "hits": 93,
+          "total": 101,
+          "recall": 0.9208
+        },
+        "oov_unseen": {
+          "hits": 55,
+          "total": 58,
+          "recall": 0.9483
+        },
+        "canonical_mismatch_hazard": {
+          "hits": 5,
+          "total": 10,
+          "recall": 0.5
+        }
+      },
+      "error_categories": {
+        "fp_spurious_other": 15,
+        "fn_surface_variation_or_translit": 3,
+        "fn_oov_unseen": 3,
+        "fn_other_missed": 2,
+        "fp_canonical_mismatch": 1
+      },
+      "error_examples": {
+        "fp_spurious_other": [
+          {
+            "short_id": "f304149638",
+            "predicted": "USD/INR",
+            "type": "DOMAIN"
+          },
+          {
+            "short_id": "33587ce5b8",
+            "predicted": "मल्टी कमोडिटी एक्सचेंज",
+            "type": "ORG"
+          },
+          {
+            "short_id": "339108459d",
+            "predicted": "India",
+            "type": "LOC"
+          },
+          {
+            "short_id": "c799fd0939",
+            "predicted": "NCP",
+            "type": "ORG"
+          },
+          {
+            "short_id": "c799fd0939",
+            "predicted": "एनसीपी",
+            "type": "ORG"
+          }
+        ],
+        "fn_surface_variation_or_translit": [
+          {
+            "short_id": "33587ce5b8",
+            "gold": "MCX",
+            "surfaces": [
+              "मल्टी कमोडिटी एक्सचेंज"
+            ]
+          },
+          {
+            "short_id": "d9b6ad283e",
+            "gold": "Renewable Energy",
+            "surfaces": [
+              "रूफटॉप सोलर"
+            ]
+          },
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "Repo Rate",
+            "surfaces": [
+              "ब्याज दरें"
+            ]
+          }
+        ],
+        "fn_oov_unseen": [
+          {
+            "short_id": "fcf6fe90ab",
+            "gold": "US Federal Reserve",
+            "surfaces": [
+              "अमेरिकी फेडरल रिजर्व"
+            ]
+          },
+          {
+            "short_id": "c799fd0939",
+            "gold": "Sharad Pawar",
+            "surfaces": [
+              "शरद पवार"
+            ]
+          },
+          {
+            "short_id": "437a046cd2",
+            "gold": "Tata Sons",
+            "surfaces": [
+              "टाटा संस"
+            ]
+          }
+        ],
+        "fn_other_missed": [
+          {
+            "short_id": "67a857553b",
+            "gold": "Yes Bank",
+            "surfaces": [
+              "YES बैंक"
+            ]
+          },
+          {
+            "short_id": "d7e306fa09",
+            "gold": "INDIA Bloc",
+            "surfaces": [
+              "INDIA गठबंधन"
+            ]
+          }
+        ],
+        "fp_canonical_mismatch": [
+          {
+            "short_id": "437a046cd2",
+            "predicted": "Tata Group",
+            "type": "ORG"
+          }
+        ]
+      }
+    }
+  },
+  "skipped_models": {
+    "indicner": "ai4bharat/IndicNER: huggingface-hub>=0.19.3,<1.0 is required for a normal functioning of this module, but found huggingface-hub==1.33.0.\nTry: `pip install transformers -U` or `pip install -e '.[dev]'` if you're working with git main",
+    "hindi_roberta_ner": "mirfan899/hindi-roberta-ner: huggingface-hub>=0.19.3,<1.0 is required for a normal functioning of this module, but found huggingface-hub==1.33.0.\nTry: `pip install transformers -U` or `pip install -e '.[dev]'` if you're working with git main"
+  },
+  "plots": [
+    "research\\results\\entity_metrics_comparison.png",
+    "research\\results\\entity_per_type_f1.png",
+    "research\\results\\entity_hard_slices_recall.png"
+  ]
+}

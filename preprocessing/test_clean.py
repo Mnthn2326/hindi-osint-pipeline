@@ -2,6 +2,8 @@
 
 import unittest
 
+from langdetect import DetectorFactory
+
 from preprocessing.clean import clean_text, is_hindi_or_codemixed
 
 
@@ -50,6 +52,15 @@ class TestClean(unittest.TestCase):
                 allowed_languages={"hi", "en"},
             )
         )
+
+    def test_langdetect_determinism_under_perturbed_seed(self):
+        """Repeated runs on short code-mixed text must remain deterministic."""
+        sample = "RBI update: बैंक शेयरों में mix trend रहा।"
+        results = []
+        for idx in range(10):
+            DetectorFactory.seed = idx * 97 + 13  # perturb external state
+            results.append(is_hindi_or_codemixed(sample))
+        self.assertEqual(len(set(results)), 1)
 
 
 if __name__ == "__main__":

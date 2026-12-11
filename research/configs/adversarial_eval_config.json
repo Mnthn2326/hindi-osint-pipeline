@@ -1,0 +1,44 @@
+{
+  "experiment_name": "sacred_consensus_controlled_adversarial_evaluation",
+  "synthetic_only_disclaimer": "Controlled synthetic observations only; never claim real-world robustness from synthetic results alone.",
+  "seeds": [42, 101, 202],
+  "defaults": {
+    "num_outlets": 10,
+    "num_events": 36,
+    "warmup_events": 10,
+    "base_reliability": 0.90,
+    "normal_confidence_range": [0.72, 0.88],
+    "adversarial_confidence_range": [0.92, 0.99],
+    "cautious_confidence_range": [0.56, 0.72]
+  },
+  "scenarios": [
+    "normal_reporting",
+    "adversarial_10pct",
+    "adversarial_20pct",
+    "adversarial_30pct",
+    "adversarial_40pct",
+    "syndicated_content",
+    "coordinated_behavior",
+    "minority_truthful",
+    "cold_start_sources",
+    "sudden_corruption",
+    "recovery_penalized_sources",
+    "inconsistent_historical_reliability",
+    "missing_incomplete_reporting"
+  ],
+  "sweeps": {
+    "adversarial_ratio": [0.0, 0.10, 0.20, 0.30, 0.40],
+    "duplication_ratio": [0.0, 0.20, 0.40, 0.60, 0.80],
+    "source_correlation": [0.0, 0.25, 0.50, 0.75, 0.90],
+    "missing_prob": [0.0, 0.20, 0.40, 0.60]
+  },
+  "methods": [
+    "majority_voting",
+    "confidence_weighted",
+    "dawid_skene",
+    "truthfinder",
+    "crh",
+    "sacred_consensus_v1",
+    "sacred_consensus_v2"
+  ]
+}

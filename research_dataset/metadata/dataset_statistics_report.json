@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-10T18:45:46+00:00",
+  "quality_gates": {
+    "overall_status": "COMPLETE",
+    "target_articles_range": [
+      500,
+      1000
+    ],
+    "actual_kept_articles": 593,
+    "article_target_met": true,
+    "target_multi_article_events_range": [
+      50,
+      100
+    ],
+    "actual_total_candidate_events": 479,
+    "actual_multi_article_events": 85,
+    "actual_multi_outlet_events": 31,
+    "event_target_met": true,
+    "provenance_complete": true,
+    "timestamp_coverage": 0.9983
+  },
+  "corpus_totals": {
+    "raw_processed_records": 656,
+    "kept_hindi_and_codemixed": 593,
+    "status_breakdown": {
+      "kept": 593,
+      "skipped_same_outlet_near_duplicate": 62,
+      "skipped_non_hindi": 1
+    }
+  },
+  "outlet_distribution": {
+    "news18.com": 197,
+    "aajtak.in": 133,
+    "ndtv.com": 99,
+    "bbc.com": 41,
+    "prabhasakshi.com": 25,
+    "abplive.com": 14,
+    "pib.gov.in": 12,
+    "amarujala.com": 11,
+    "jagran.com": 11,
+    "newsonair.gov.in": 10,
+    "ddnews.gov.in": 9,
+    "navbharatlive.com": 8,
+    "facebook.com": 7,
+    "chinimandi.com": 3,
+    "indiatv.in": 2,
+    "theprint.in": 2,
+    "carwale.com": 2,
+    "presidentofindia.gov.in": 1,
+    "olympics.com": 1,
+    "presidentofindia.nic.in": 1,
+    "pmindia.gov.in": 1,
+    "drishtiias.com": 1,
+    "bikewale.com": 1,
+    "instagram.com": 1
+  },
+  "connector_distribution": {
+    "news_rss": 589,
+    "youtube_rss": 4
+  },
+  "language_distribution": {
+    "all_processed": {
+      "hi_devanagari": 342,
+      "hi_en_codemixed": 313,
+      "en_only": 1
+    },
+    "kept_only": {
+      "hi_devanagari": 336,
+      "hi_en_codemixed": 257
+    }
+  },
+  "duplication_and_syndication": {
+    "exact_duplicates_skipped": 0,
+    "same_outlet_near_dups_skipped": 62,
+    "cross_outlet_syndicated_articles_kept": 12,
+    "cross_outlet_syndication_clusters": 6
+  },
+  "event_distribution": {
+    "total_candidate_events": 479,
+    "multi_article_events": 85,
+    "multi_outlet_events": 31,
+    "singleton_events": 394,
+    "max_event_size": 7
+  },
+  "temporal_coverage": {
+    "earliest_published_at": "2026-10-16T01:32:36",
+    "latest_published_at": "2026-12-10T18:12:14",
+    "articles_with_timestamp": 592,
+    "articles_missing_timestamp": 1,
+    "daily_article_counts": {
+      "2026-10-16": 1,
+      "2026-10-17": 1,
+      "2026-10-23": 1,
+      "2026-10-24": 1,
+      "2026-10-31": 1,
+      "2026-11-02": 2,
+      "2026-11-03": 1,
+      "2026-11-10": 1,
+      "2026-11-30": 3,
+      "2026-12-02": 2,
+      "2026-12-03": 1,
+      "2026-12-04": 1,
+      "2026-12-05": 2,
+      "2026-12-06": 2,
+      "2026-12-07": 11,
+      "2026-12-08": 76,
+      "2026-12-09": 100,
+      "2026-12-10": 385
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hindi OSINT Research Annotation Record",
+  "type": "object",
+  "required": [
+    "annotation_id",
+    "candidate_event_id",
+    "record_id",
+    "outlet",
+    "entity_canonical_name",
+    "impact_label",
+    "intensity",
+    "evidence_sentence",
+    "is_syndicated_copy",
+    "annotator_id"
+  ],
+  "properties": {
+    "annotation_id": {"type": "string"},
+    "candidate_event_id": {"type": "integer"},
+    "record_id": {"type": "string"},
+    "outlet": {"type": "string"},
+    "entity_canonical_name": {"type": "string"},
+    "impact_label": {"enum": ["positive", "negative", "neutral", "mixed"]},
+    "intensity": {"type": "number", "minimum": -1.0, "maximum": 1.0},
+    "evidence_sentence": {"type": "string"},
+    "event_consensus_label": {"enum": ["positive", "negative", "neutral", "mixed"]},
+    "is_syndicated_copy": {"type": "boolean"},
+    "cluster_verdict": {"enum": ["SAME_EVENT", "SPLIT_NEEDED", "SYNDICATED_COPY"]},
+    "annotator_id": {"type": "string"},
+    "notes": {"type": "string"}
+  }
+}

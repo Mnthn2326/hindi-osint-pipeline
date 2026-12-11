@@ -1,0 +1,26 @@
+{
+  "experiment_name": "end_to_end_error_propagation_study",
+  "seed": 42,
+  "gold_dataset_path": "research_dataset/annotations/end_to_end_gold.jsonl",
+  "entity_dict_path": "entities/entity_dict.json",
+  "clustering": {
+    "tfidf": {"analyzer": "char_wb", "ngram_range": [3, 5], "sublinear_tf": true, "max_features": 20000},
+    "sim_threshold": 0.20,
+    "temporal_mode": "adaptive"
+  },
+  "impact_classifier": {
+    "context_mode": "window",
+    "mixed_min_polarity": 0.4,
+    "mixed_balance_ratio": 0.3,
+    "neutral_margin": 0.3
+  },
+  "conditions": [
+    "A_oracle_all",
+    "A0_oracle_no_dedup",
+    "B_pred_clusters",
+    "C_pred_entities",
+    "D_pred_impact",
+    "E_full_predicted"
+  ],
+  "oracle_substitution_notice": "Conditions A through D substitute human-annotated oracle outputs for one or more upstream modules to isolate individual error contributions. Only Condition E reflects deployable end-to-end pipeline performance."
+}

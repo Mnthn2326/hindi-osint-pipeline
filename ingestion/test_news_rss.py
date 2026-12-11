@@ -3,6 +3,7 @@
 import unittest
 from datetime import datetime
 
+from ingestion.common import normalize_outlet_identity
 from ingestion.news_rss import _compute_hash, _build_raw_text, _parse_published, extract_outlet
 
 
@@ -69,6 +70,27 @@ class TestNewsRSS(unittest.TestCase):
         self.assertEqual(extract_outlet("https://hindi.news18.com/rss/khabar/nation/nation.xml"), "hindi.news18.com")
         self.assertEqual(extract_outlet("not-a-url"), "unknown")
         self.assertEqual(extract_outlet(""), "unknown")
+
+    def test_normalize_outlet_identity_url_independent(self):
+        """Canonical outlet identity must be invariant to subdomains, mirrors, and aggregator URLs."""
+        self.assertEqual(normalize_outlet_identity("https://m.bbc.co.uk/hindi/123"), "bbc.com")
+        self.assertEqual(normalize_outlet_identity("https://www.bbc.com/hindi/articles/abc"), "bbc.com")
+        self.assertEqual(normalize_outlet_identity("BBC Hindi"), "bbc.com")
+        self.assertEqual(normalize_outlet_identity("https://hindi.news18.com/rss/khabar/nation.xml"), "news18.com")
+        self.assertEqual(normalize_outlet_identity("https://amp.amarujala.com/story/1"), "amarujala.com")
+        # Explicit publisher metadata overrides Google News / aggregator article URL
+        self.assertEqual(
+            normalize_outlet_identity(
+                "https://news.google.com/rss/articles/CBMi123",
+                explicit_outlet="Amar Ujala",
+            ),
+            "amarujala.com",
+        )
+        # Hex hash source_id falls back to default_outlet
+        self.assertEqual(
+            normalize_outlet_identity("a" * 64, default_outlet="https://www.aajtak.in/rss"),
+            "aajtak.in",
+        )
 
 
 if __name__ == "__main__":

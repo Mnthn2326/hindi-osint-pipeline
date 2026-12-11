@@ -1,0 +1,543 @@
+[
+  {
+    "event_id_str": "ev_modi_tour",
+    "title": "Case Study 1: PM Modi's 4-Nation Diplomatic Tour & Canada Visit (Dec 8–10)",
+    "domain": "Diplomatic & Foreign Policy",
+    "primary_entities": [
+      {
+        "canonical_name": "India",
+        "aliases": [
+          "भारत",
+          "India",
+          "भारतीय"
+        ],
+        "in_dict": true
+      },
+      {
+        "canonical_name": "Narendra Modi",
+        "aliases": [
+          "पीएम मोदी",
+          "PM मोदी",
+          "नरेंद्र मोदी",
+          "PM Modi"
+        ],
+        "in_dict": false
+      }
+    ],
+    "missing_sources": [
+      "Ministry of External Affairs (mea.gov.in) official briefing text",
+      "Canadian domestic press (e.g., Globe and Mail / CBC) on Toronto event & Mark Carney absence",
+      "Czech & Belgian official diplomatic readouts"
+    ],
+    "collection_limitations": "RSS feeds omitted full video audio from Aaj Tak's live show (`4dfbf9a475`); only YouTube description metadata was captured.",
+    "articles": [
+      {
+        "record_id": "16f6ce19d56dcd1fd550eaefc708489840f0280e4abd5ccb8430bce981540190",
+        "short_id": "16f6ce19d5",
+        "url": "https://hindi.news18.com/news/nation/pm-modi-visit-canada-despite-threats-mea-says-host-nation-take-responsibility-for-security-11042078.html",
+        "outlet": "news18.com",
+        "published_at": "2026-12-08T12:28:55",
+        "language_bucket": "hi",
+        "cleaned_text": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्मेदारी पीएम मोदी 11 दिसंबर को टोरंटो पहुंचेंगे. आठ दिवसीय दौरे में पीएम मोदी चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम की यात्रा करेंगे, जिसका उद्देश्य यूरोपीय साझेदारों के साथ बढ़ते सहयोग को नई मजबूती देना है. कनाडा के बाद पीएम मोदी 13 से 15 दिसंबर तक अमेरिका के मियामी शहर में रहेंगे, जहां वे अमेरिकी राष्ट्रपति डोनाल्ड ट्रंप के निमंत्रण पर 21वें जी-20 नेताओं के शिखर सम्मेलन में हिस्सा लेंगे और सभी तीन सत्रों को संबोधित करेंगे.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "neutral",
+            "confidence": 0.72
+          },
+          "Narendra Modi": {
+            "label": "negative",
+            "confidence": 0.7
+          }
+        }
+      },
+      {
+        "record_id": "69dedc1ca32fd00e60d999d3557dc072aa4e5a29d1b3eee1f54b4793b10d8cc9",
+        "short_id": "69dedc1ca3",
+        "url": "https://hindi.news18.com/news/nation/us-canada-czech-republic-belgium-g20-summit-pm-modi-biggest-diplomatic-mission-begins-today-11045567.html",
+        "outlet": "news18.com",
+        "published_at": "2026-12-09T23:34:03",
+        "language_bucket": "hi",
+        "cleaned_text": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन PM Modi Foreign Tour: साल के आखिरी महीने में भारतीय कूटनीति का सबसे बड़ा और व्यस्त अध्याय शुरू होने जा रहा है. पीएम मोदी चार महत्वपूर्ण देशों- चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम के उच्चस्तरीय दौरे पर रहेंगे. इस यात्रा का आगाज प्राग से होगा, जहां प्रधानमंत्री आंद्रेज बाबिश के निमंत्रण पर पहुंच रहे पीएम मोदी किसी भी भारतीय प्रधानमंत्री की पहली आधिकारिक चेक गणराज्य यात्रा का इतिहास रचेंगे.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.84
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.85
+          }
+        }
+      },
+      {
+        "record_id": "063c387a51267d4c35997fd1b013ad5d37ba8f1ade6a5a56fda9cb0ef0b3f83c",
+        "short_id": "063c387a51",
+        "url": "https://www.abplive.com/news/india/4-countries-4-deals-from-defence-to-trade-what-will-india-gain-from-pm-modi-s-9-day-tour-3225324",
+        "outlet": "abplive.com",
+        "published_at": "2026-12-10T01:25:22",
+        "language_bucket": "hi",
+        "cleaned_text": "4 देश, 4 डील, रक्षा से ट्रेड तक, PM मोदी के 8 दिन के दौरे से भारत को क्या मिलेगा? प्रधानमंत्री नरेंद्र मोदी आज से 17 तारीख तक चार देशों की यात्रा पर रहेंगे. इस दौरान वो चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम जाएंगे. इन चारों देशों के साथ भारत कई बड़ी डील करने वाला है.&nbsp;रक्षा सहयोग से लेकर व्यापार समझौते, ऊर्जा सुरक्षा, सेमीकंडक्टर और क्रिटिकल मिनरल्स तक कई मुद्दे एजेंडे में हैं. खास तौर पर कनाडा के साथ व्यापक आर्थिक साझेदारी समझौते (CEPA), अमेरिका के साथ द्विपक्षीय व्यापार समझौते और यूरोपीय संघ के साथ मुक्त व्यापार समझौते (FTA) पर दुनिया की नजर रहेगी. इनमें से कुछ समझौते पहले से हो चुके हैं, कुछ बातचीत के चरण में हैं और कुछ पर इस दौरे में आगे बढ़ने की उम्मीद है. &nbsp;आइए जानते हैं कि पीएम मोदी की इस यात्रा से भारत को क्या- कुछ हासिल हो सकता है? चेक गणराज्य: रक्षा और टेक्नोलॉजी में सहयोग बढ़ाने की तैयारी सबसे पहले आज पीएम मोदी चेक गणराज्य पहुंचेंगे. भारत और चेक गणराज्य के बीच लंबे समय से औद्योगिक, वैज्ञानिक और आर्थिक संबंध रहे हैं. इस दौरे में दोनों देशों के बीच रक्षा उत्पादन, एयरोस्पेस, आर्टिफिशियल इंटेलिजेंस, सेमीकंडक्टर और आधुनिक तकनीक के क्षेत्र में सहयोग बढ़ाने पर जोर रह सकता है. चेक गणराज्य यूरोप के महत्वपूर्ण औद्योगिक और तकनीकी केंद्रों में शामिल है. वहां की कंपनियों के पास इंजीनियरिंग, मशीनरी, रक्षा उपकरण और ऑटोमोबाइल क्षेत्र में विशेषज्ञता है. भारत अपनी मेक इन इंडिया और रक्षा उत्पादन की रणनीति के तहत ऐसे देशों के साथ संयुक्त निर्माण की संभावनाएं तलाश रहा है. भारत के लिए इसका महत्व इसलिए भी है क्योंकि वह रक्षा उपकरणों के आयात पर निर्भरता कम करके घरेलू उत्पादन बढ़ाना चाहता है. वहीं चेक कंपनियों के लिए भारत एक बड़ा बाजार और उत्पादन केंद्र बन सकता है. चेक गणराज्य में अगर डील पक्की होती है तो भारत और चेक गणराज्य के बीच रक्षा उपकरणों के संयुक्त निर्माण, औद्योगिक निवेश और तकनीकी साझेदारी के नए रास्ते खुल सकते हैं. हालांकि, किसी खास हथियार प्रणाली या रक्षा खरीद समझौते की घोषणा को पहले से तय नहीं है. 2. कनाडा: CEPA और ऊर्जा सुरक्षा पर रहेगी नजर चेक गणराज्य के बाद पीएम मोदी कनाडा की यात्रा पर जाएंगे. यह 2015 के बाद किसी भारतीय प्रधानमंत्री की पहली द्विपक्षीय कनाडा यात्रा होगी. कनाडा के प्रधानमंत्री मार्क कार्नी के साथ उनकी बातचीत में व्यापार, ऊर्जा, क्रिटिकल मिनरल्स, रक्षा और सुरक्षा जैसे मुद्दे प्रमुख रहेंगे. इस यात्रा का सबसे बड़ा आर्थिक एजेंडा व्यापक आर्थिक साझेदारी समझौता यानी CEPA है. दोनों देशों ने 2025 में इसके लिए बातचीत शुरू करने पर सहमति जताई थी. कनाडा के प्रधानमंत्री कार्यालय के मुताबिक, मार्च 2026 में मार्क कार्नी की भारत यात्रा के दौरान दोनों देशों ने इस साल CEPA वार्ता पूरी करने और 2030 तक द्विपक्षीय व्यापार 70 अरब कनाडाई डॉलर तक पहुंचाने का लक्ष्य रखा था. CEPA लागू होने पर दोनों देशों के बीच वस्तुओं और सेवाओं का कारोबार बढ़ाने, निवेश को प्रोत्साहन देने और बाजार तक पहुंच आसान बनाने में मदद मिल सकती है. भारत के लिए कनाडा का बाजार कृषि उत्पादों, फार्मा, कपड़ा, इंजीनियरिंग और आईटी सेवाओं के लिहाज से महत्वपूर्ण है. ऊर्जा क्षेत्र में भी दोनों देशों के बीच सहयोग बढ़ने की संभावना है. कनाडा और भारत पहले ही LNG, LPG, यूरेनियम, सौर ऊर्जा और हाइड्रोजन के क्षेत्र में रणनीतिक ऊर्जा साझेदारी शुरू कर चुके हैं. मार्च 2026 में कनाडा की कंपनी कैमिको और भारत के बीच 2027 से 2035 तक लगभग 2.2 करोड़ पाउंड यूरेनियम की आपूर्ति के लिए 2.6 अरब कनाडाई डॉलर का समझौता हुआ था. इसके अलावा लिथियम, कोबाल्ट और अन्य क्रिटिकल मिनरल्स की सप्लाई चेन पर भी बातचीत महत्वपूर्ण होगी. इलेक्ट्रिक वाहनों, बैटरी और स्वच्छ ऊर्जा के लिए इन खनिजों की जरूरत लगातार बढ़ रही है. CEPA पर सहमति बनने से व्यापार को नई गति मिल सकती है. ऊर्जा और खनिजों के क्षेत्र में सहयोग से भारत को अपनी दीर्घकालिक जरूरतें पूरी करने में मदद मिल सकती है. 3.अमेरिका: ट्रेड डील, टैरिफ और टेक्नोलॉजी पर नजर कनाडा के बाद पीएम मोदी अमेरिका पहुंचेंगे. यहां ट्रंप सरकार की टैरिफ नीतियों से लेकर अन्य कई बड़े मुद्दों पर बात हो सकती है. पीअम मोदी मियामी में 21वें G20 शिखर सम्मेलन में हिस्सा लेंगे. यह दौरा भारत-अमेरिका संबंधों के लिहाज से भी महत्वपूर्ण है. दोनों देशों के बीच द्विपक्षीय व्यापार समझौते को लेकर बातचीत चल रही है. भारत और अमेरिका ने फरवरी 2026 में व्यापार समझौते के लिए अंतरिम फ्रेमवर्क पर काम करने और व्यापक BTA वार्ता आगे बढ़ाने पर सहमति जताई थी. इसके बाद 30 नवंबर से 2 दिसंबर तक अमेरिकी व्यापार प्रतिनिधि कार्यालय के अधिकारियों ने भारत में बातचीत की. भारत के वाणिज्य मंत्रालय ने 3 दिसंबर को जारी बयान में इन चर्चाओं को सकारात्मक और भविष्य की संभावनाओं वाला बताया था. इस समझौते का सबसे अहम पहलू अमेरिकी टैरिफ और भारतीय निर्यात को बेहतर बाजार पहुंच दिलाना है. भारत चाहता है कि उसके निर्यातकों को अमेरिकी बाजार में प्रतिस्पर्धी अवसर मिलें. वहीं अमेरिका भी भारतीय बाजार में अपने उत्पादों और सेवाओं की पहुंच बढ़ाना चाहता है. हालांकि, 10 दिसंबर को अमेरिकी विदेश मंत्री मार्को रुबियो ने स्पष्ट किया कि मियामी में भारत-अमेरिका ट्रेड डील की घोषणा फिलहाल निर्धारित नहीं है. उन्होंने बातचीत में महत्वपूर्ण प्रगति होने और समझौते के काफी करीब पहुंचने की बात जरूर कही. इसके अलावा सेमीकंडक्टर, आर्टिफिशियल इंटेलिजेंस, रक्षा तकनीक, ऊर्जा सुरक्षा और क्रिटिकल मिनरल्स भी भारत-अमेरिका सहयोग के अहम क्षेत्र हैं. G20 सम्मेलन में मोदी तीन सत्रों को संबोधित करेंगे.इनमें आर्थिक विकास और नियमन, ऊर्जा उपलब्धता और नवाचार प्रमुख विषय हैं. भारत की ओर से समावेशी विकास, ऊर्जा सुरक्षा और ग्लोबल साउथ की प्राथमिकताओं को उठाया जाएगा. अगर व्यापार समझौते पर सहमति बनती है तो भारतीय निर्यातकों, उद्योगों और सेवा क्षेत्र को अमेरिकी बाजार में नए अवसर मिल सकते हैं लेकिन टैरिफ से जुड़े विवादों का समाधान कितना होता है, यह देखना महत्वपूर्ण होगा. 4. बेल्जियम: भारत-EU FTA होगी सबसे बड़ी डील प्रधानमंत्री मोदी की यात्रा का आखिरी पड़ाव बेल्जियम होगा. यहां भारत और यूरोपीय संघ के बीच मुक्त व्यापार समझौते (FTA) पर हस्ताक्षर होने की तैयारी है. इस समझौते को भारत की सबसे महत्वपूर्ण व्यापारिक पहलों में से एक माना जा रहा है. इस संबंध में 9 दिसंबर को यूरोपीय संघ की परिषद ने FTA पर हस्ताक्षर करने की औपचारिक मंजूरी दे दी. यूरोपीय परिषद की घोषणा के मुताबिक, 16 दिसंबर को ब्रसेल्स में भारत-EU शिखर बैठक के दौरान इस समझौते पर हस्ताक्षर प्रस्तावित हैं. यह समझौता इसलिए महत्वपूर्ण है क्योंकि यूरोपीय संघ भारत के सबसे बड़े व्यापारिक साझेदारों में से एक है. 2025 में दोनों के बीच वस्तुओं का व्यापार लगभग 118 अरब यूरो और सेवाओं का व्यापार 67 अरब यूरो रहा था. इस समझौते के तहत दोनों पक्षों के बीच अधिकांश वस्तुओं पर आयात शुल्क घटाने या समाप्त करने का प्रावधान है. यूरोपीय संघ के मुताबिक, भारत यूरोप से आने वाले 96.6 फीसदी व्यापार मूल्य को पूरी तरह या आंशिक रूप से उदार बनाएगा. वहीं यूरोपीय संघ भारत से आने वाले लगभग 99 फीसदी आयात को पूरी तरह या आंशिक रूप से शुल्क मुक्त करने की दिशा में आगे बढ़ेगा. इसका भारतीय उद्योगों को बड़ा फायदा मिल सकता है. खासकर कपड़ा, जूते, चमड़ा, इंजीनियरिंग उत्पाद, फार्मा और अन्य मैन्युफैक्चरिंग क्षेत्रों के निर्यातकों को यूरोपीय बाजार में बेहतर अवसर मिल सकते हैं.&nbsp; दूसरी तरफ यूरोपीय कंपनियों के लिए भारतीय बाजार में निवेश और कारोबार के रास्ते खुलेंगे. हालांकि, इस समझौते के हस्ताक्षर के बाद भी इसे पूरी तरह लागू करने के लिए दोनों पक्षों की घरेलू कानूनी प्रक्रियाएं पूरी करनी होंगी। यूरोपीय संसद की मंजूरी भी जरूरी होगी. भारत के लिए क्यों अहम है यह पूरा दौरा?&nbsp; प्रधानमंत्री मोदी की यह यात्रा ऐसे समय हो रही है जब दुनिया में व्यापार, ऊर्जा और तकनीक को लेकर प्रतिस्पर्धा तेज है. अमेरिका और यूरोप अपनी सप्लाई चेन को मजबूत करने में जुटे हैं. वहीं भारत भी चीन पर निर्भरता कम करने, घरेलू मैन्युफैक्चरिंग बढ़ाने और नए बाजार तलाशने की कोशिश कर रहा है. चारों देशों के साथ भारत के हित अलग-अलग हैं. चेक गणराज्य के साथ रक्षा उद्योग और तकनीक, कनाडा के साथ ऊर्जा और क्रिटिकल मिनरल्स, अमेरिका के साथ व्यापार और रणनीतिक सहयोग तथा यूरोपीय संघ के साथ व्यापक व्यापार समझौता प्रमुख प्राथमिकताएं हैं. इस दौरे की सफलता केवल समझौतों की संख्या से नहीं मापी जाएगी. यह भी देखना होगा कि बातचीत से कितने ठोस निवेश आते हैं, भारतीय कंपनियों को कितने नए बाजार मिलते हैं और रक्षा तथा तकनीकी सहयोग का कितना फायदा घरेलू उद्योगों को पहुंचता है. आठ दिनों में चार देशों की यात्रा भारत के लिए व्यापारिक रिश्तों को मजबूत करने, ऊर्जा सुरक्षा बढ़ाने और वैश्विक अर्थव्यवस्था में अपनी भूमिका मजबूत करने का अवसर है.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.86
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.8
+          }
+        }
+      },
+      {
+        "record_id": "441f7089ec58725dbff65e3bad05ba5213c5dae317fe57c0dc3b640932acda54",
+        "short_id": "441f7089ec",
+        "url": "https://www.bbc.com/hindi/articles/cq98xr0p93g6o?at_medium=RSS&at_campaign=rss",
+        "outlet": "bbc.com",
+        "published_at": "2026-12-10T01:37:31",
+        "language_bucket": "hi",
+        "cleaned_text": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्र मोदी 10 से 17 दिसंबर के बीच चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम जाएंगे. कनाडा यात्रा के दौरान टोरंटो में पीएम मोदी प्रवासी भारतीय समुदाय से मुलाक़ात करेंगे.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "neutral",
+            "confidence": 0.76
+          },
+          "Narendra Modi": {
+            "label": "negative",
+            "confidence": 0.74
+          }
+        }
+      },
+      {
+        "record_id": "d061c73d7ebe1b8387e9bbd7f9f87b34853567e36fad496323a6ac08e2b00dd5",
+        "short_id": "d061c73d7e",
+        "url": "https://www.abplive.com/news/india/pm-modi-embarks-on-4-nation-tour-says-ties-will-be-strengthened-3225335",
+        "outlet": "abplive.com",
+        "published_at": "2026-12-10T02:30:05",
+        "language_bucket": "hi",
+        "cleaned_text": "यूरोप से अमेरिका तक, PM मोदी 4 देशों के दौरे पर रवाना, बोले- 'संबंधों को मजबूती मिलेगी' प्रधानमंत्री नरेंद्र मोदी 10 से 17 दिसंबर तक चार देशों की यात्रा के लिए रवाना हो गए हैं. वो सबसे पहले चेक गणराज्य पहुंचेंगे और फिर उसके बाद कनाडा, अमेरिका और बेल्जियम का दौरा करेंगे. अपनी इस विदेशी दौरे से पहले पीएम मोदी ने कहा कि वो इस दौरान द्विपक्षीय संबंधों को मजबूत करने के साथ व्यापार, निवेश, रक्षा, ऊर्जा, महत्वपूर्ण खनिज और तकनीकी सहयोग जैसे मुद्दों पर चर्चा करेंगे.&nbsp; इस दौरे पर प्रधानमंत्री कई देशों के राष्ट्राध्यक्षों और शासनाध्यक्षों से मुलाकात भी करेंगे. दौरे के पहले चरण में प्रधानमंत्री आज चेक गणराज्य की राजधानी प्राग पहुंचेंगे. चेक प्रधानमंत्री आंद्रेज बाबिश के निमंत्रण पर हो रही इस यात्रा में वह राष्ट्रपति पेट्र पावेल और प्रधानमंत्री बाबिश से मुलाकात करेंगे. दोनों देशों के बीच व्यापार, निवेश, रक्षा, विज्ञान और तकनीक के क्षेत्र में सहयोग बढ़ाने पर चर्चा होगी. साल 2024 में शुरू हुई इनोवेशन पर रणनीतिक साझेदारी को भी आगे बढ़ाने पर जोर रहेगा. Delhi | PM Narendra Modi departs for the Czech Republic, the first leg of his four-nation visit. Sharing PM Modi's photo, MEA Spokesperson Randhir Jaiswal tweeted, \"PM Modi has departed for the Czech Republic, the first leg of his four-nation visit. This marks the first visit by an Indian Prime Minister to the Czech Republic. During the visit, PM will hold engagements with the Czech leadership to further strengthen bilateral cooperation across diverse sectors.\" (Source: Randhir Jaiswal/X) &mdash; ANI (@ANI) December 10, 2026 इसके बाद पीएम मोदी 11 और 12 दिसंबर को कनाडा का दौरा करेंगे. प्रधानमंत्री मार्क कार्नी के निमंत्रण पर हो रही इस यात्रा में ओटावा में व्यापार, निवेश, ऊर्जा, महत्वपूर्ण खनिज और शिक्षा के क्षेत्र में सहयोग पर बातचीत होगी. प्रधानमंत्री टोरंटो में भारतीय समुदाय के लोगों से भी मुलाकात करेंगे. दौरे के तीसरे चरण में प्रधानमंत्री 14-15 दिसंबर को अमेरिका के मियामी में 21वें G20 शिखर सम्मेलन में हिस्सा लेंगे. अमेरिकी राष्ट्रपति डोनाल्ड ट्रंप के निमंत्रण पर हो रहे इस सम्मेलन में वैश्विक विकास, ऊर्जा और नवाचार जैसे मुद्दों पर भारत अपना पक्ष रखेगा. इस दौरान प्रधानमंत्री कई वैश्विक नेताओं से द्विपक्षीय मुलाकात भी करेंगे. दौरे के अंतिम चरण में मोदी 16-17 दिसंबर को बेल्जियम की राजधानी ब्रसेल्स पहुंचेंगे. यहां उनकी यूरोपीय परिषद के अध्यक्ष एंटोनियो कोस्टा और यूरोपीय आयोग की अध्यक्ष उर्सुला वॉन डेर लेयेन के साथ बैठक होगी. वह यूरोपीय संघ के 27 सदस्य देशों के नेताओं और यूरोपीय संसद के अध्यक्ष से भी मुलाकात करेंगे. इसके अलावा बेल्जियम के राजा फिलिप और प्रधानमंत्री बार्ट डी वेवर से भी बातचीत करेंगे.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.82
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.81
+          }
+        }
+      },
+      {
+        "record_id": "edf50aa62e386bfc59e5ba344505e098fca3a32c4df757fca5ed07064fdccd88",
+        "short_id": "edf50aa62e",
+        "url": "https://hindi.news18.com/news/nation/pm-modi-begins-four-nation-visit-to-czech-republic-canada-us-belgium-11045726.html",
+        "outlet": "news18.com",
+        "published_at": "2026-12-10T03:15:49",
+        "language_bucket": "hi",
+        "cleaned_text": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News: प्रधानमंत्री नरेंद्र मोदी ने आज यानी गुरुवार को चार देशों की यात्रा पर निकल गए. पीएम मोदी ने आज घोषणा की कि वे चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम की अपनी यात्रा शुरू कर रहे हैं. उन्होंने उम्मीद जताई कि विश्व नेताओं के साथ उनकी बातचीत भारत की आर्थिक वृद्धि और वैश्विक साझेदारी के लिए बहुत महत्वपूर्ण साबित होगी.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.85
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.83
+          }
+        }
+      },
+      {
+        "record_id": "4dfbf9a47570db281351a8de44f7814fefe8b1897c39eeb8e1847a670794788d",
+        "short_id": "4dfbf9a475",
+        "url": "https://www.youtube.com/watch?v=26u7UuMHzfQ",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T12:45:18",
+        "language_bucket": "hi",
+        "cleaned_text": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel Black and White में पाकिस्तान को G20 में न्योता नहीं मिलने और ट्रंप से दोस्ती के दावों पर चर्चा होगी. प्रधानमंत्री नरेंद्र मोदी के चेक रिपब्लिक दौरे पर भी नजर रहेगी. इजरायल की राजनीति में सरकार गठन को लेकर बड़े दावे सामने आ रहे हैं. क्या आइजनकोट सरकार बनाने के लिए जरूरी आंकड़ा जुटा पाएंगे और क्या नेतन्याहू सत्ता से पीछे रह जाएंगे? गुजरात में महिला बिल सत्र और 5 हजार के आंकड़े से जुड़ी खबर भी चर्चा में रहेगी. इसके अलावा टाइगर के फरार होने, पंजाब में जेल मंत्री की संदिग्ध मौत, पश्चिम बंगाल में नाम बदलने के मुद्दे और मदुरै दरगाह में फ्लैग होस्टिंग मामले पर सुप्रीम कोर्ट की सुनवाई पर नजर होगी. गाजियाबाद में मोबाइल के लिए हत्या की वारदात और बिहार में अपहरण के आरोपी उमर अंसारी की शादी से पहले गिरफ्तारी भी आज की प्रमुख खबरों में शामिल है. #g20 #pakistan #donaldtrump #pmmodi #czechrepublic #israelpolitics #netanyahu #israelgovernment #gujaratnews #punjabnews #westbengal #supremecourt #ghaziabadnews #biharnews #politicalnews #Black&white #anjanaomkashyap #livestream #AajTakLiveStream आजतक के साथ देखिये देश-विदेश की सभी महत्वपूर्ण और बड़ी खबरें | Watch the latest Hindi news Live on the World's Most Subscribed News Channel on YouTube. #LatestNews #Aajtak #HindiNews Aaj Tak News Channel: आज तक भारत का सर्वश्रेष्ठ हिंदी न्‍यूज चैनल है । आज तक न्‍यूज चैनल राजनीति, मनोरंजन, बॉलीवुड, व्यापार और खेल में नवीनतम समाचारों को शामिल करता है। आज तक न्‍यूज चैनल की लाइव खबरें एवं ब्रेकिंग न्यूज के लिए बने रहें । #hindinews #newsinhindi #hindisamachar #breakingnews #aajtak #samachar #news अधिक समाचारों के लिए यहां क्लिक करें: https://www.youtube.com/@aajtak?sub_confirmation=1 About Channel: Aaj Tak is India's Best Hindi News Channel. Aaj Tak News Channel Covers The Latest News, Breaking News, Politics, Entertainment News, Business News and Sports News. Stay tuned for all the News in Hindi. Join Aaj Tak Whatsapp Channel: https://whatsapp.com/channel/0029Va7Rxc32ER6hBAuIL222 Watch Our Prime Shows on Aaj Tak: Vardaat — Real-life crime stories that shook the nation https://youtube.com/playlist?list=PLP-nGFpz3fa_WLJqwFuJlwfhAepqcOd3I&si=tJXqsrKVHOvxy4BJ Black & White with Anjana Om Kashyap - Big debates, sharp opinions, and political analysis https://youtube.com/playlist?list=PLP-nGFpz3fa_aLomcIgk-c_dRhuYOBphp&si=1wAaQfSUIfZ0OrIy Halla Bol — The nation’s most powerful debate on today’s top issues https://youtube.com/playlist?list=PLP-nGFpz3fa-ZT2YKfqzI-ayeZV0n8qAh&si=nnRN8_9u02p8QlG_ DasTak 2025: https://youtube.com/playlist?list=PLP-nGFpz3fa9q68r5rws67UxSUdhcHupG&si=QMiiUiKyXUP76DUk ताज़ा खबरों और LIVE अपडेट्स के लिए जुड़े रहें Aaj Tak के साथ - https://youtube.com/live/Nq2wYlWFucg?feature=share https://youtube.com/live/gH6ftEJDLGo?feature=share Download Aaj Tak APP, India’s No.1 Hindi News App: https://play.google.com/store/apps/details?id=in.AajTak.headlines&hl=hi Subscribe to Aaj Tak YouTube Channel: https://www.youtube.com/c/aajtak Visit Aaj Tak website: https://www.aajtak.in/ Follow us on Facebook: https://www.facebook.com/aajtak Follow us on Twitter: https://twitter.com/aajtak Follow us on Instagram: https://www.instagram.com/aajtak/ Subscribe our other Popular YouTube Channels: India Today: https://www.youtube.com/c/indiatoday SoSorry: https://www.youtube.com/c/sosorrypolitoons Good News Today: https://www.youtube.com/c/GoodNewsTodayOfficial AajTak AI: https://www.youtube.com/channel/UClZU5ouD9LkfgrelmL2auTg",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "neutral",
+            "confidence": 0.68
+          },
+          "Narendra Modi": {
+            "label": "neutral",
+            "confidence": 0.7
+          }
+        }
+      },
+      {
+        "record_id": "e898ce27eab09b7919bc6b6a7cae25b141b830ee00495a9a6dee812e7e636cbc",
+        "short_id": "e898ce27ea",
+        "url": "https://www.aajtak.in/short-videos/video/pm-narendra-modis-four-nation-tour-is-a-key-test-of-indian-diplomacy-ytvd-2719166-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T16:10:44",
+        "language_bucket": "hi",
+        "cleaned_text": "पीएम नरेंद्र मोदी का 4 देशों का अहम दौरा प्रधानमंत्री नरेंद्र मोदी का आठ दिवसीय चार देशों का दौरा भारत की कूटनीति के लिए बेहद महत्वपूर्ण है। इस यात्रा के दौरान प्राग, टोरंटो, मयामी और ब्रसेल्स में व्यापार, अत्याधुनिक तकनीक, ऊर्जा सुरक्षा और महत्वपूर्ण खनिजों के क्षेत्र में सहयोग पर चर्चा होगी। भारत दुनिया की प्रमुख महाशक्तियों के साथ अपनी रणनीतिक साझेदारी को मजबूत करने के उद्देश्य से इस दौरे पर ध्यान केंद्रित कर रहा है।",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.83
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.82
+          }
+        }
+      },
+      {
+        "record_id": "0ca52df863219144c57b21bfb67e61bb9c044931e3d254b91d9137d9b08dd381",
+        "short_id": "0ca52df863",
+        "url": "https://www.aajtak.in/short-videos/video/pm-narendra-modi-prague-visit-to-boost-india-czech-republic-ties-ytvd-2719171-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T16:11:05",
+        "language_bucket": "hi",
+        "cleaned_text": "पीएम मोदी की प्राग यात्रा से मजबूत होंगे द्विपक्षीय रिश्ते प्रधानमंत्री नरेंद्र मोदी की प्राग यात्रा से भारत और चेक गणराज्य के द्विपक्षीय रिश्तों को नई मजबूती मिलेगी. इस यात्रा के दौरान पीएम मोदी राष्ट्रपति पेट्र पावेल और प्रधानमंत्री आंद्रेज बाबिश के साथ व्यापार, निवेश, रक्षा, और तकनीक जैसे प्रमुख क्षेत्रों में सहयोग बढ़ाने पर चर्चा करेंगे. साथ ही 2024 की इनोवेशन रणनीतिक साझेदारी की समीक्षा भी होगी.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.84
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.81
+          }
+        }
+      },
+      {
+        "record_id": "2cd42aafd3715f055d47f83f753f50302bfc5a40c0dfc5f6521d333c84da4c9d",
+        "short_id": "2cd42aafd3",
+        "url": "https://www.aajtak.in/short-videos/video/pm-narendra-modis-multi-nation-tour-to-czech-republic-canada-and-us-ytvd-2719172-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T16:11:20",
+        "language_bucket": "hi",
+        "cleaned_text": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान चेक गणराज्य, कनाडा, अमेरिका और बेल्जियम का दौरा करेंगे. चेक गणराज्य में व्यापार और तकनीक पर चर्चा होगी, जबकि कनाडा में ऊर्जा और व्यापारिक रिश्तों को मजबूती दी जाएगी. टोरोंटो में पीएम मोदी 30 हजार भारतवंशियों को संबोधित करेंगे. अमेरिका के मयामी में जी20 शिखर सम्मेलन में वे विश्व नेताओं से मिलेंगे.",
+        "annotated_reported_impacts": {
+          "India": {
+            "label": "positive",
+            "confidence": 0.8
+          },
+          "Narendra Modi": {
+            "label": "positive",
+            "confidence": 0.79
+          }
+        }
+      }
+    ]
+  },
+  {
+    "event_id_str": "ev_fed_market",
+    "title": "Case Study 2: US Fed Rate Hike, Indian IT Equities & Gold Divergence (Dec 7–10)",
+    "domain": "Macroeconomics & Financial Markets",
+    "primary_entities": [
+      {
+        "canonical_name": "IT Sector",
+        "aliases": [
+          "IT",
+          "IT स्टॉक",
+          "IT शेयरों"
+        ],
+        "in_dict": true
+      },
+      {
+        "canonical_name": "Gold",
+        "aliases": [
+          "सोना",
+          "सोने",
+          "Gold"
+        ],
+        "in_dict": true
+      },
+      {
+        "canonical_name": "Sensex",
+        "aliases": [
+          "सेंसेक्स",
+          "शेयर बाजार",
+          "निफ्टी",
+          "Nifty"
+        ],
+        "in_dict": true
+      }
+    ],
+    "missing_sources": [
+      "US Federal Reserve FOMC official statement (federalreserve.gov)",
+      "Indian financial dailies (Moneycontrol, Mint, Economic Times Hindi/English)",
+      "MCX & NSE end-of-day institutional flow disclosures"
+    ],
+    "collection_limitations": "Google News RSS wrapper items (`8a6391e23e`, `fcf6fe90ab`, `ebce62dad4`, `1cf86bfcd4`) provided headlines without full body paragraphs.",
+    "articles": [
+      {
+        "record_id": "8a6391e23ecc147838c066d3380c392ef02c0c39fe983bab7dda64efafc721ca",
+        "short_id": "8a6391e23e",
+        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNelhETVlIeEstRUJWelp3dUVVem5CdDd1S2tpQUlqVVlEOS1DM0djREpMdUVqWVpzeTJxUnM5elYzWGZDVDUyLUszQW4tYzRSLTVkUjVuZFIyd0hGSWMySXpyUmM4S0FqNzhLRWdDMF90SFVqRWszU2pjT1RNa2VUcER4ajNJS0lBbnhBRnJEQ0FBa1Vja0RIWUxXN0QzcXNWNkNpWDdyWVRpZ9IBtwFBVV95cUxQdlRaUGJkd2ZiakNhTTktODI4dEtxaTYxclp5azU1YVMyZUJxVkVpYlFXVmNpTndYODA4QmhqWWRtQWRGRC1aNFJRN1FEcDFCYkpFME0yTE1FMHRIeU9RTXBWOWdKeFNVMEk5R1cycU5nUXREV2hQbnBlTDhsLTJTYkZ6WmFVX0toODV4RlJrZXFYUEVnaDRGOE1rREs5VVFOT1hDTGo4dHZzSTZFSjNaRWNGOVNFS1k?oc=5",
+        "outlet": "navbharatlive.com",
+        "published_at": "2026-12-07T01:35:21",
+        "language_bucket": "hi_en_codemixed",
+        "cleaned_text": "Gold Rate: RBI के ब्याज दर बढ़ाने से भी नहीं टूटा सोने का दम, अमेरिका के एक फैसले ने बदल दिया पूरा बाजार - Navbharat Live Gold Rate: RBI के ब्याज दर बढ़ाने से भी नहीं टूटा सोने का दम, अमेरिका के एक फैसले ने बदल दिया पूरा बाजार Navbharat Live",
+        "annotated_reported_impacts": {
+          "Gold": {
+            "label": "positive",
+            "confidence": 0.84
+          }
+        }
+      },
+      {
+        "record_id": "fcf6fe90ab099e76a9906e293c7b7609ff21b1da22846cc05cdd193f8425d21c",
+        "short_id": "fcf6fe90ab",
+        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOYmZzd2dvQldtQk1zb1F6Vmk1ZkJtRFFnZmtINXppb3RaWGJmMU1SLU1wREw0SnBTM05rSlA1SW1uNV9ocWE4NzJiWWVRWjBaN0pJMFVPWGdNQzR2V1U5TVlrWUVHV0ZnYkV2TmJWVnVQa2JXa2tUdHNBREEwQzJTZGl5dGNTYzMtaDNaRHAxcmowdm5uZGV2STFNeXhRQjdBUGhrUzVHNnNsbmZFNXc3WGx1UUw3MWtPWXpNd3FyQ21rNkE5TDRQX2dIU3Rkc09RcnRSTNIB2gFBVV95cUxOeGRMa2MxQ1FtZkRycUsyRVVzaVY4NTVXdGJnWG16SDItNDNTMUFSdm43MnM0ZWduVTR3R2RZenlQRFlxeFpPb3MtRUc1YTJYV205RkktamdoLU9sc2pPblhsajhBcm4zalVkVGJPczVWQXVERFJvdGhJbWp1aTZDV1p6ZjlBakUtdjdvUS1sX3R1NTVvRWdvUm1zVW56LWJDM2pWYnZxNFMxVkgtc0xadGRmTW9VUXl0UlVYalhNYW9MdV84V3R1MXRWZFVuWjdZam5jNkJ6QTNHdw?oc=5",
+        "outlet": "indiatv.in",
+        "published_at": "2026-12-10T02:50:20",
+        "language_bucket": "hi",
+        "cleaned_text": "US Fed Rate Hike: अमेरिकी फेडरल रिजर्व ने ब्याज दरें क्यों बढ़ाईं, इसका भारत पर क्या होगा असर, सोने के दाम - India TV Hindi US Fed Rate Hike: अमेरिकी फेडरल रिजर्व ने ब्याज दरें क्यों बढ़ाईं, इसका भारत पर क्या होगा असर, सोने के दाम India TV Hindi",
+        "annotated_reported_impacts": {
+          "Gold": {
+            "label": "neutral",
+            "confidence": 0.72
+          }
+        }
+      },
+      {
+        "record_id": "9ab55134a19160a7d7a98eb8a87508ca9bed52f33456503256dfa2be85a93cad",
+        "short_id": "9ab55134a1",
+        "url": "https://www.aajtak.in/business/news/story/us-fed-raise-policy-rate-25-bps-donald-trump-threats-and-pleas-fail-tutc-dskc-2718524-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T03:01:47",
+        "language_bucket": "hi",
+        "cleaned_text": "ट्रंप की धमकी-गुहार, दोनों बेकार... फेड ने बढ़ा दिया ब्याज, 12-0 से फैसला US FED Rate Hike: अमेरिका में फिर ट्रंप को झटका लगा है और अमेरिकी फेडरल ओपन मार्केट कमेटी (FOMC) ने ब्याज दरें बढ़ाने का ऐलान कर दिया है. इन्हें 25 बेसिस पॉइंट बढ़ाया गया है.",
+        "annotated_reported_impacts": {
+          "Sensex": {
+            "label": "neutral",
+            "confidence": 0.65
+          }
+        }
+      },
+      {
+        "record_id": "339108459d0bf5041906c888f8b8ffe8de1650099ada09cf690904db25674c52",
+        "short_id": "339108459d",
+        "url": "https://www.aajtak.in/business/news/story/us-fed-rate-hike-decision-impact-stock-market-sensex-nifty-it-stock-crash-tutc-dskc-2718575-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T03:58:24",
+        "language_bucket": "hi",
+        "cleaned_text": "अमेरिका में एक ऐलान... फिर सहमा भारतीय शेयर बाजार, IT स्टॉक धड़ाम US Fed Rate Hike Impact: अमेरिका में फेडरल रिजर्व ने बड़ा फैसला लिया है और पॉलिसी रेट में तगड़ी बढ़ोतरी कर दी है. एक ओर जहां ट्रंप की धमकियां फेड पर बेअसर रहीं, तो वहीं Fed Rate Hike का सीधा असर भारतीय शेयर बाजार पर भी दिख रहा है और सेंसेक्स-निफ्टी सुस्त हैं.",
+        "annotated_reported_impacts": {
+          "IT Sector": {
+            "label": "negative",
+            "confidence": 0.88
+          },
+          "Sensex": {
+            "label": "negative",
+            "confidence": 0.78
+          }
+        }
+      },
+      {
+        "record_id": "ebce62dad41e8efa234039c90464f42fe141b6509ca49ef31ba6a9933c6cd86e",
+        "short_id": "ebce62dad4",
+        "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOUTFwS3BGaUVpVmwyNXZKXzJVeEZ6UEZ4cUlzRGZjNl9RdHlIY2lQRFoyQXNsRXZnWkdBOUx0alhPWW1nV1VvRG1IcGNJclJLS0p3NVUtb3pWZkl6dkVHZXMxWERCXzRGZzNjVWpRaERwdmpHT19IRzZQMmxtQW1xRjJrdEtXb3dmaU8wa3RYRDhFZ3FFS2xIRWk2TFFuMGo5YzEyUlpMT1Q4QXBVbElfUG5Nb056Njc4WTJxNTA5Vm54dzVvYnpFckQzQVB2dlRtQWdXRTdUOVU1T0NDN3fSAesBQVVfeXFMTlctS2t0aVppbERwZTRTYi1LVFB1SHNNZm1KV25qWWpwYk9JdFZwYlN1S2JUUUhsZXZ3QTd6LVh2WDBQTGw1WXVCWjg2bi1mc25QUHZaVmtuY3NXaTdkeDlPcE9mVUxmdHpsdWdKRHVQOGNFckc0ZXVMZzd5NF9BZEZ1ZWVFUE5hRzVNMEg1a0xFVlFZcG16a3dwNUlhQlZKeXpvVVNVYk1lVVdFWTRRYkp5aWF1bmQ0dEgyc3FUTl9zT0I0dzZTa2UzQ2t1ZXdjZmZjdC1Ed1EzY2lQVjZubFRNRGF3aWNvZ3FtOA?oc=5",
+        "outlet": "navbharatlive.com",
+        "published_at": "2026-12-10T04:35:25",
+        "language_bucket": "hi",
+        "cleaned_text": "Share Market: अमेरिकी फेड के फैसले के बाद सपाट खुला शेयर बाजार, IT शेयरों में बिकवाली; सेंसेक्स 84,585 पर - Navbharat Live Share Market: अमेरिकी फेड के फैसले के बाद सपाट खुला शेयर बाजार, IT शेयरों में बिकवाली; सेंसेक्स 84,585 पर Navbharat Live",
+        "annotated_reported_impacts": {
+          "IT Sector": {
+            "label": "negative",
+            "confidence": 0.84
+          },
+          "Sensex": {
+            "label": "neutral",
+            "confidence": 0.74
+          }
+        }
+      },
+      {
+        "record_id": "33587ce5b82ce4d342b7172a14e8b0328d60d18f8363d8a60bb328fd7b543c31",
+        "short_id": "33587ce5b8",
+        "url": "https://www.aajtak.in/business/utility/story/silver-price-more-crash-from-high-gold-also-plunges-after-ud-fed-rate-hike-check-rate-update-tutc-dskc-2718614-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T04:44:35",
+        "language_bucket": "hi_en_codemixed",
+        "cleaned_text": "US से आई ऐसी खबर, झटके में सोना इतना सस्ता, चांदी में ₹1600 की गिरावट Gold-Silver Cheaper After Fed Rate Hike: सोना-चांदी और भी सस्ते हो गए हैं. अमेरिका में फेडरल रिजर्व के एक फैसले के बाद मल्टी कमोडिटी एक्सचेंज पर दोनों कीमती धातुओं के भाव में गिरावट देखने को मिली है.",
+        "annotated_reported_impacts": {
+          "Gold": {
+            "label": "negative",
+            "confidence": 0.87
+          }
+        }
+      },
+      {
+        "record_id": "1cf86bfcd44a55c6eddab57d5e2292f47adc64e6210b09f122bb8d160b0f9d39",
+        "short_id": "1cf86bfcd4",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNQUpxWVlxeVRBeEEzVC1pRWh2OE5ZYmpqajBnMmRYelNYTWVXdUVHaGlMSTRneUdtc0pWVU5iUnVpVHRmYlE1XzE5SEZMMFhjWXFrVVpQYkw1dFFzYlNVQnI3eVZkODB4VGJEVFZRNlhROHJ6d3llYUc2Qm13UmFnMnJHUnE0VDZ2MVdmQVpLWVJ4OFJfdmc1OG41S3N5NlhZQk5YekF3XzNIT3E2NjBpR2tvZTJUazNUY0E?oc=5",
+        "outlet": "jagran.com",
+        "published_at": "2026-12-10T10:22:00",
+        "language_bucket": "hi",
+        "cleaned_text": "Share Market Closed: शेयर बाजार धड़ाम, IT शेयरों में बिकावली; निफ्टी 25750 के नीचे बंद - Jagran Share Market Closed: शेयर बाजार धड़ाम, IT शेयरों में बिकावली; निफ्टी 25750 के नीचे बंद Jagran",
+        "annotated_reported_impacts": {
+          "IT Sector": {
+            "label": "negative",
+            "confidence": 0.86
+          },
+          "Sensex": {
+            "label": "negative",
+            "confidence": 0.85
+          }
+        }
+      }
+    ]
+  },
+  {
+    "event_id_str": "ev_bhullar",
+    "title": "Case Study 3: Ex-Minister Laljit Singh Bhullar Jail Suicide & Judicial Probe (Dec 10)",
+    "domain": "Politics, Law & Governance Accountability",
+    "primary_entities": [
+      {
+        "canonical_name": "Aam Aadmi Party",
+        "aliases": [
+          "आप सरकार",
+          "आम आदमी पार्टी",
+          "AAP"
+        ],
+        "in_dict": true
+      },
+      {
+        "canonical_name": "Punjab",
+        "aliases": [
+          "पंजाब",
+          "Punjab"
+        ],
+        "in_dict": true
+      }
+    ],
+    "missing_sources": [
+      "Punjab Government official Home Department judicial inquiry notification",
+      "Amritsar Central Jail official magistrate inquest report",
+      "Formal press statements from opposition parties (INC, SAD, BJP Punjab)"
+    ],
+    "collection_limitations": "BBC Hindi (`c7441688a1`) and NDTV (`176d56f115`) RSS snippets captured lead summary paragraphs only; full interview transcripts with family members were truncated at RSS feed limits.",
+    "articles": [
+      {
+        "record_id": "8787f566063d297c41af838fbc6bcac9d00460a8a6a5f9ed949dde33d46948ff",
+        "short_id": "8787f56606",
+        "url": "https://www.amarujala.com/punjab/chandigarh-punjab/laljit-singh-bhullar-suicide-case-submitted-to-sitting-judge-by-punjab-govt-2026-12-10",
+        "outlet": "amarujala.com",
+        "published_at": "2026-12-10T00:23:09",
+        "language_bucket": "hi",
+        "cleaned_text": "लालजीत सिंह भुल्लर मौत मामला: पंजाब सरकार का बड़ा फैसला, सिटिंग जज को सौंपी जांच पूर्व मंत्री लालजीत सिंह भुल्लर की मौत का मामला अब एक नए मोड़ पर पहुंच गया है। पत्नी के गंभीर आरोपों के बीच पंजाब सरकार ने न्यायिक जांच की जिम्मेदारी सिटिंग जज को सौंप दी है।",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "neutral",
+            "confidence": 0.74
+          },
+          "Aam Aadmi Party": {
+            "label": "negative",
+            "confidence": 0.68
+          }
+        }
+      },
+      {
+        "record_id": "9a362b0e847e146e43ee621890344aa93605618b481596fd87fac405f031aa14",
+        "short_id": "9a362b0e84",
+        "url": "https://www.aajtak.in/india/news/video/former-punjab-minister-laljit-singh-bhullar-dies-by-suicide-in-amritsar-jail-ytvd-2718638-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T05:25:01",
+        "language_bucket": "hi",
+        "cleaned_text": "जेल में फंदे पर झूले पंजाब के पूर्व मंत्री लालजीत भुल्लर, की खुदकुशी पंजाब के पूर्व कैबिनेट मंत्री लालजीत सिंह भुल्लर ने अमृतसर जेल में आत्महत्या कर ली है. भुल्लर पर एक अधिकारी को खुदकुशी के लिए उकसाने का आरोप था, जिसके बाद उन्हें गिरफ्तार किया गया था. घटना के बाद उनके शव को अस्पताल की मोर्चरी में रखा गया है. इस वारदात ने जेल सुरक्षा पर सवाल खड़े कर दिए हैं.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "negative",
+            "confidence": 0.82
+          }
+        }
+      },
+      {
+        "record_id": "0682cc04dc63ecb74c15cd0dfa98196106e806a095838a83a950c1a8219f7383",
+        "short_id": "0682cc04dc",
+        "url": "https://hindi.news18.com/news/punjab/amritsar-laljit-singh-bhullar-death-reason-who-was-former-punjab-minister-why-aap-leader-killed-himself-in-amritsar-jail-11046294.html",
+        "outlet": "news18.com",
+        "published_at": "2026-12-10T05:55:37",
+        "language_bucket": "hi",
+        "cleaned_text": "लालजीत सिंह भुल्लर कौन थे, पंजाब के पूर्व मंत्री ने क्यों लगाई फांसी, किस कारण जेल में थे बंद? AAP Ex Minister Laljit Singh Bhullar Death: पंजाब की आम आदमी पार्टी सरकार में मंत्री रहे लालजीत सिंह भुल्लर की अमृतसर सेंट्रल जेल में संदिग्‍ध परिस्थितियों मौत हो गई है. फिलहाल, संदिग्‍ध मौत की वजह खुदकुशी बताया जा रहा है. लालजीत सिंह भुल्लर को पंजाब स्टेट वेयरहाउसिंग कॉरपोरेशन के मैनेजर गगनदीप सिंह रंधावा की खुदकुशी के मामले में अरेस्‍ट किया गया था. विवाद बढ़ने के बाद भुल्लर को मंत्री पद से इस्तीफा देने के लिए मजबूर होना पड़ा था. जानिए कौन थे लालजीत सिंह भुल्लर और क्या था पूरा मामला.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "negative",
+            "confidence": 0.78
+          },
+          "Aam Aadmi Party": {
+            "label": "negative",
+            "confidence": 0.75
+          }
+        }
+      },
+      {
+        "record_id": "dd2b4e4e80134fd0550f4f7de310c5ca6857a1a5d24ffe3bb1847e75395d0ee8",
+        "short_id": "dd2b4e4e80",
+        "url": "https://hindi.news18.com/news/punjab/amritsar-punjab-former-minister-aam-aadmi-party-leader-laljit-singh-bhullar-passes-away-in-amritsar-central-jail-ws-l-11046096.html",
+        "outlet": "news18.com",
+        "published_at": "2026-12-10T06:08:54",
+        "language_bucket": "hi",
+        "cleaned_text": "पंजाब के पूर्व मंत्री लालजीत सिंह भुल्लर ने की खुदकुशी, CM भगवंत मान ने जताया दुख पंजाब के पूर्व कैबि‍नेट मंत्री और आम आदमी पार्टी के वर‍िष्‍ठ नेता लालजीत सिंह भुल्लर का अमृतसर सेंट्रल जेल में निधन हो गया है. शुरुआती जांच में भुल्‍लर के आत्‍महत्‍या करने की आशंका जताई जा रही है. भुल्‍लर इसी साल एक अध‍िकारी को आत्‍महत्‍या के ल‍िए उकसाने के आरोपों में जेल में बंद थे.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "neutral",
+            "confidence": 0.7
+          },
+          "Aam Aadmi Party": {
+            "label": "neutral",
+            "confidence": 0.68
+          }
+        }
+      },
+      {
+        "record_id": "c7441688a18d11ae622f7bb222537c212cc0de647c475a8399c63e62cf7cb95b",
+        "short_id": "c7441688a1",
+        "url": "https://www.bbc.com/hindi/articles/cmkg50rj6jxko?at_medium=RSS&at_campaign=rss",
+        "outlet": "bbc.com",
+        "published_at": "2026-12-10T12:13:56",
+        "language_bucket": "hi",
+        "cleaned_text": "पंजाब की आप सरकार अपनी ही पार्टी के विधायक भुल्लर की मौत पर कैसे घिरी, आरोपों पर क्या कहा? पूर्व मंत्री लालजीत सिंह भुल्लर की मौत पर मीडिया से बातचीत करते हुए उनकी पत्नी सुरिंदर पाल कौर ने आम आदमी पार्टी की सरकार पर गंभीर आरोप लगाए हैं.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "negative",
+            "confidence": 0.84
+          },
+          "Aam Aadmi Party": {
+            "label": "negative",
+            "confidence": 0.88
+          }
+        }
+      },
+      {
+        "record_id": "176d56f115c3d46f4c664bd732b27bf39c87fba610f7439f0e7336b3ec2455c1",
+        "short_id": "176d56f115",
+        "url": "https://ndtv.in/india/laljit-bhullar-suicide-case-major-update-in-punjab-government-entrusts-judicial-inquiry-to-sitting-judge-12445351#publisher=newsstand",
+        "outlet": "ndtv.com",
+        "published_at": "2026-12-10T12:35:04",
+        "language_bucket": "hi",
+        "cleaned_text": "लालजीत भुल्लर सुसाइड केस में बड़ा अपडेट, पंजाब सरकार ने सिटिंग जज को सौंपी न्यायिक जांच लालजीत सिंह भुल्लर के मामले की जांच में सरकार ने बड़ा कदम उठाया है.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "neutral",
+            "confidence": 0.75
+          }
+        }
+      },
+      {
+        "record_id": "bb83adb9e1fe72303d67f516c3d0247ae7c67e0ec4f1ab7b554a7aeda47757d3",
+        "short_id": "bb83adb9e1",
+        "url": "https://www.aajtak.in/opinion-analysis-/story/laljit-singh-bhullar-death-in-amritsar-jail-political-impact-on-punjab-elections-2027-patti-seat-ntc-apdy-rptc-2719084-2026-12-10?utm_source=rssfeed",
+        "outlet": "aajtak.in",
+        "published_at": "2026-12-10T14:59:08",
+        "language_bucket": "hi",
+        "cleaned_text": "2022 के विजय जुलूस से जेल में मौत तक... लालजीत भुल्लर का राजनीतिक सफर और AAP के सामने 2027 की चुनौती लालजीत सिंह भुल्लर की अमृतसर सेंट्रल जेल में मौत के बाद पंजाब की राजनीति में हलचल तेज हो गई है. उनकी मौत का असर 2027 के विधानसभा चुनावों और पट्टी सीट की राजनीति पर भी पड़ सकता है. विपक्ष ने मामले की स्वतंत्र जांच और सरकार से जवाबदेही की मांग शुरू कर दी है.",
+        "annotated_reported_impacts": {
+          "Punjab": {
+            "label": "negative",
+            "confidence": 0.8
+          },
+          "Aam Aadmi Party": {
+            "label": "negative",
+            "confidence": 0.85
+          }
+        }
+      }
+    ]
+  }
+]

@@ -7,14 +7,21 @@ idempotent runs and later clustering.
 """
 
 import argparse
+import hashlib
 import logging
 import os
 from pathlib import Path
-from typing import Tuple, Optional
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 
 from db.models import RawPost, SessionLocal
+from reproducibility import (
+    build_hf_load_kwargs,
+    get_inference_config,
+    log_inference_config,
+    set_global_seed,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,9 +29,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "l3cube-pune/hindi-sentence-bert-nli"
+MODEL_NAME = os.getenv("EMBED_MODEL_NAME", "l3cube-pune/hindi-sentence-bert-nli")
 EMBEDDINGS_FILE = os.path.join("clustering", "embeddings.npz")
 DEFAULT_BATCH_SIZE = 32
+
+
+def _text_hash(text: str) -> str:
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
 
 
 def get_batch_size() -> int:
@@ -41,29 +52,61 @@ def get_batch_size() -> int:
 
 def load_existing_embeddings() -> Tuple[np.ndarray, Optional[np.ndarray]]:
     """Load existing post_ids and embeddings from disk if available."""
+    ids, embeds, _ = load_existing_embedding_cache()
+    return ids, embeds
+
+
+def load_existing_embedding_cache() -> Tuple[np.ndarray, Optional[np.ndarray], Dict[int, str]]:
+    """Load post_ids, embeddings, and optional cleaned_text_hashes from disk."""
     if os.path.exists(EMBEDDINGS_FILE):
         try:
-            data = np.load(EMBEDDINGS_FILE)
-            return data["post_ids"], data["embeddings"]
+            data = np.load(EMBEDDINGS_FILE, allow_pickle=False)
+            post_ids = data["post_ids"]
+            embeddings = data["embeddings"]
+            hashes: Dict[int, str] = {}
+            if "cleaned_text_hashes" in data.files:
+                for pid, th in zip(post_ids.tolist(), data["cleaned_text_hashes"].tolist()):
+                    hashes[int(pid)] = str(th)
+            return post_ids, embeddings, hashes
         except Exception as exc:
             logger.warning("Failed to load existing embeddings, starting fresh: %s", exc)
-    return np.array([]), None
+    return np.array([]), None, {}
 
 
-def save_embeddings(post_ids: np.ndarray, embeddings: np.ndarray) -> None:
-    """Save post_ids and embeddings to disk."""
+def save_embeddings(
+    post_ids: np.ndarray,
+    embeddings: np.ndarray,
+    cleaned_text_hashes: Optional[np.ndarray] = None,
+) -> None:
+    """Save post_ids, embeddings, and optional cleaned_text_hashes to disk."""
     Path(EMBEDDINGS_FILE).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(EMBEDDINGS_FILE, post_ids=post_ids, embeddings=embeddings)
+    if cleaned_text_hashes is not None:
+        np.savez_compressed(
+            EMBEDDINGS_FILE,
+            post_ids=post_ids,
+            embeddings=embeddings,
+            cleaned_text_hashes=cleaned_text_hashes,
+        )
+    else:
+        np.savez_compressed(EMBEDDINGS_FILE, post_ids=post_ids, embeddings=embeddings)
     logger.info("Saved %d embeddings to %s", len(post_ids), EMBEDDINGS_FILE)
 
 
 def process_batch() -> None:
+    cfg = get_inference_config(
+        stage="embed",
+        model_env="EMBED_MODEL_NAME",
+        default_model=MODEL_NAME,
+        revision_env="EMBED_MODEL_REVISION",
+    )
+    set_global_seed(cfg.seed)
+
     session = SessionLocal()
     try:
-        # Fetch posts
         posts = (
-            session.query(RawPost.post_id, RawPost.cleaned_text)
+            session.query(RawPost.post_id, RawPost.cleaned_text, RawPost.cleaned_text_hash)
             .filter(RawPost.status == "kept", RawPost.cleaned_text.is_not(None))
+            .order_by(RawPost.post_id)
             .all()
         )
 
@@ -73,66 +116,59 @@ def process_batch() -> None:
 
         logger.info("Found %d kept posts.", len(posts))
 
-        # Load existing embeddings to make job idempotent
-        existing_ids, existing_embeds = load_existing_embeddings()
-        existing_ids_set = set(existing_ids.tolist())
+        # Load existing cache and invalidate entries whose text hash changed
+        existing_ids, existing_embeds, existing_hashes = load_existing_embedding_cache()
+        valid_cache: Dict[int, Tuple[np.ndarray, str]] = {}
+        if existing_embeds is not None:
+            for idx, pid in enumerate(existing_ids.tolist()):
+                pid_int = int(pid)
+                valid_cache[pid_int] = (existing_embeds[idx], existing_hashes.get(pid_int, ""))
 
-        # Filter to posts needing embedding
-        to_embed = [p for p in posts if p.post_id not in existing_ids_set]
+        to_embed = []
+        reused_posts = []
+        for p in posts:
+            expected_hash = p.cleaned_text_hash or _text_hash(p.cleaned_text)
+            cached = valid_cache.get(int(p.post_id))
+            if cached is not None and (not cached[1] or cached[1] == expected_hash):
+                reused_posts.append((int(p.post_id), cached[0], expected_hash))
+            else:
+                to_embed.append((p, expected_hash))
 
         if not to_embed:
             logger.info("All posts are already embedded.")
-            if existing_embeds is None:
-                logger.info("No existing embeddings and no posts to embed. Inferring model dim...")
-                from sentence_transformers import SentenceTransformer
-                model = SentenceTransformer(MODEL_NAME)
-                dim = model.get_sentence_embedding_dimension()
-                existing_embeds = np.empty((0, dim))
-                save_embeddings(existing_ids, existing_embeds)
             return
 
-        logger.info("Need to generate embeddings for %d new posts.", len(to_embed))
-
-        # Load model lazily so CLI parses quickly and dependencies aren't loaded if no-op
-        logger.info("Loading model %s...", MODEL_NAME)
+        logger.info("Need to generate embeddings for %d new/updated posts.", len(to_embed))
+        log_inference_config(logger, cfg)
         from sentence_transformers import SentenceTransformer
 
-        model = SentenceTransformer(MODEL_NAME)
+        load_kwargs = build_hf_load_kwargs(cfg)
+        model = SentenceTransformer(cfg.model_name, device=cfg.device, **load_kwargs)
+        model.eval()
 
-        new_ids = []
-        new_texts = []
-        for p in to_embed:
-            new_ids.append(p.post_id)
-            new_texts.append(p.cleaned_text)
+        new_ids = [int(p.post_id) for p, _ in to_embed]
+        new_texts = [p.cleaned_text for p, _ in to_embed]
+        new_hashes = [h for _, h in to_embed]
 
         batch_size = get_batch_size()
         logger.info("Encoding texts in batches of %d...", batch_size)
-        # Generate embeddings
         new_embeds = model.encode(
-            new_texts, batch_size=batch_size, show_progress_bar=True
+            new_texts,
+            batch_size=batch_size,
+            show_progress_bar=False,
+            normalize_embeddings=False,
         )
 
-        if existing_embeds is None:
-            # Infer shape from the first batch of new_embeds
-            dim = new_embeds.shape[1]
-            existing_embeds = np.empty((0, dim))
+        combined_by_id: Dict[int, Tuple[np.ndarray, str]] = {
+            pid: (vec, th) for pid, vec, th in reused_posts
+        }
+        for pid, vec, th in zip(new_ids, new_embeds, new_hashes):
+            combined_by_id[pid] = (vec, th)
 
-        # Merge with existing
-        if len(existing_ids) > 0:
-            if existing_embeds.shape[1] != new_embeds.shape[1]:
-                logger.error(
-                    "Shape mismatch: existing embeddings have dimension %d, but new model generated dimension %d.",
-                    existing_embeds.shape[1], new_embeds.shape[1]
-                )
-                raise ValueError(
-                    f"Embedding dimension mismatch: {existing_embeds.shape[1]} vs {new_embeds.shape[1]}"
-                )
-                
-            final_ids = np.concatenate([existing_ids, new_ids])
-            final_embeds = np.concatenate([existing_embeds, new_embeds])
-        else:
-            final_ids = np.array(new_ids)
-            final_embeds = new_embeds
+        sorted_ids = sorted(combined_by_id.keys())
+        final_ids = np.array(sorted_ids)
+        final_embeds = np.vstack([combined_by_id[pid][0] for pid in sorted_ids])
+        final_hashes = np.array([combined_by_id[pid][1] for pid in sorted_ids])
 
         # Persist embeddings to RawPost.embedding in PostgreSQL as well
         embed_by_id = {int(pid): vec.tolist() for pid, vec in zip(new_ids, new_embeds)}
@@ -141,7 +177,7 @@ def process_batch() -> None:
                 post_row.embedding = embed_by_id[post_row.post_id]
         session.commit()
 
-        save_embeddings(final_ids, final_embeds)
+        save_embeddings(final_ids, final_embeds, cleaned_text_hashes=final_hashes)
         logger.info("Embedding batch complete.")
 
     finally:

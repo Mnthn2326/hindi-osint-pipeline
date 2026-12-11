@@ -1,0 +1,490 @@
+{
+  "experiment_name": "end_to_end_error_propagation_study",
+  "oracle_substitution_notice": "Conditions A through D substitute human-annotated oracle outputs for one or more upstream modules to isolate individual error contributions. Only Condition E reflects deployable end-to-end pipeline performance.",
+  "dataset": {
+    "num_real_articles": 30,
+    "num_gold_events": 12,
+    "num_gold_consensus_targets": 24
+  },
+  "component_metrics": {
+    "event_clustering": {
+      "ari": 0.751,
+      "nmi": 0.9234,
+      "bcubed_precision": 0.8667,
+      "bcubed_recall": 0.9222,
+      "bcubed_f1": 0.8936,
+      "purity": 0.9,
+      "false_merges": 12,
+      "false_splits": 3,
+      "false_merge_rate": 0.0295,
+      "false_split_rate": 0.1071,
+      "num_pred_clusters": 11,
+      "num_gold_clusters": 12
+    },
+    "entity_extraction": {
+      "precision": 0.3679,
+      "recall": 0.7647,
+      "f1": 0.4968,
+      "oov_misses": 10,
+      "fp_count": 67
+    },
+    "impact_classification_D": {
+      "article_accuracy": 0.2549
+    }
+  },
+  "condition_results": {
+    "A_oracle_all": {
+      "condition": "A_oracle_all",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 24,
+      "exact_hits": 24,
+      "wrong_label_errors": 0,
+      "missing_entity_fn": 0,
+      "spurious_or_split_fp": 0,
+      "e2e_precision": 1.0,
+      "e2e_recall": 1.0,
+      "e2e_f1": 1.0,
+      "matched_accuracy": 1.0,
+      "matched_macro_f1": 1.0,
+      "article_impact_accuracy": null,
+      "trust_state": {
+        "abplive.com": 0.6005,
+        "bbc.com": 0.6369,
+        "news18.com": 0.6745,
+        "ndtv.com": 0.679,
+        "aajtak.in": 0.6352,
+        "indiatv.in": 0.5733,
+        "jagran.com": 0.6359,
+        "prabhasakshi.com": 0.6485,
+        "theprint.in": 0.5734
+      },
+      "trust_mae_vs_oracle_A": 0.0
+    },
+    "A0_oracle_no_dedup": {
+      "condition": "A0_oracle_no_dedup",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 24,
+      "exact_hits": 24,
+      "wrong_label_errors": 0,
+      "missing_entity_fn": 0,
+      "spurious_or_split_fp": 0,
+      "e2e_precision": 1.0,
+      "e2e_recall": 1.0,
+      "e2e_f1": 1.0,
+      "matched_accuracy": 1.0,
+      "matched_macro_f1": 1.0,
+      "article_impact_accuracy": null,
+      "trust_state": {},
+      "trust_mae_vs_oracle_A": 0.0
+    },
+    "B_pred_clusters": {
+      "condition": "B_pred_clusters",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 26,
+      "exact_hits": 21,
+      "wrong_label_errors": 3,
+      "missing_entity_fn": 0,
+      "spurious_or_split_fp": 4,
+      "e2e_precision": 0.8077,
+      "e2e_recall": 0.875,
+      "e2e_f1": 0.84,
+      "matched_accuracy": 0.875,
+      "matched_macro_f1": 0.8223,
+      "article_impact_accuracy": null,
+      "trust_state": {
+        "abplive.com": 0.5779,
+        "bbc.com": 0.5803,
+        "news18.com": 0.6919,
+        "ndtv.com": 0.6373,
+        "aajtak.in": 0.6145,
+        "prabhasakshi.com": 0.5621,
+        "indiatv.in": 0.5733,
+        "jagran.com": 0.6359,
+        "theprint.in": 0.5734
+      },
+      "trust_mae_vs_oracle_A": 0.0273
+    },
+    "C_pred_entities": {
+      "condition": "C_pred_entities",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 74,
+      "exact_hits": 18,
+      "wrong_label_errors": 1,
+      "missing_entity_fn": 5,
+      "spurious_or_split_fp": 55,
+      "e2e_precision": 0.2432,
+      "e2e_recall": 0.75,
+      "e2e_f1": 0.3673,
+      "matched_accuracy": 0.9474,
+      "matched_macro_f1": 0.9556,
+      "article_impact_accuracy": null,
+      "trust_state": {
+        "abplive.com": 0.5929,
+        "bbc.com": 0.637,
+        "news18.com": 0.6912,
+        "ndtv.com": 0.6947,
+        "aajtak.in": 0.5635,
+        "indiatv.in": 0.5742,
+        "jagran.com": 0.6374,
+        "prabhasakshi.com": 0.6433,
+        "theprint.in": 0.5734
+      },
+      "trust_mae_vs_oracle_A": 0.0133
+    },
+    "D_pred_impact": {
+      "condition": "D_pred_impact",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 24,
+      "exact_hits": 5,
+      "wrong_label_errors": 19,
+      "missing_entity_fn": 0,
+      "spurious_or_split_fp": 0,
+      "e2e_precision": 0.2083,
+      "e2e_recall": 0.2083,
+      "e2e_f1": 0.2083,
+      "matched_accuracy": 0.2083,
+      "matched_macro_f1": 0.1833,
+      "article_impact_accuracy": 0.2549,
+      "trust_state": {
+        "abplive.com": 0.6185,
+        "bbc.com": 0.6387,
+        "news18.com": 0.739,
+        "ndtv.com": 0.6597,
+        "aajtak.in": 0.6043,
+        "indiatv.in": 0.575,
+        "jagran.com": 0.5858,
+        "prabhasakshi.com": 0.5026,
+        "theprint.in": 0.5141
+      },
+      "trust_mae_vs_oracle_A": 0.0435
+    },
+    "E_full_predicted": {
+      "condition": "E_full_predicted",
+      "num_gold_targets": 24,
+      "num_pred_pairs": 68,
+      "exact_hits": 5,
+      "wrong_label_errors": 14,
+      "missing_entity_fn": 5,
+      "spurious_or_split_fp": 51,
+      "e2e_precision": 0.0735,
+      "e2e_recall": 0.2083,
+      "e2e_f1": 0.1087,
+      "matched_accuracy": 0.2632,
+      "matched_macro_f1": 0.2374,
+      "article_impact_accuracy": 0.2821,
+      "trust_state": {
+        "abplive.com": 0.6058,
+        "bbc.com": 0.6387,
+        "news18.com": 0.739,
+        "ndtv.com": 0.6048,
+        "aajtak.in": 0.5389,
+        "prabhasakshi.com": 0.548,
+        "indiatv.in": 0.575,
+        "jagran.com": 0.5858,
+        "theprint.in": 0.5141
+      },
+      "trust_mae_vs_oracle_A": 0.0504
+    }
+  },
+  "error_attribution_f1_loss": {
+    "Entity Extraction & Resolution (A -> C)": 0.6327,
+    "Impact Classification (A -> D)": 0.7917,
+    "Event Clustering (A -> B)": 0.16,
+    "Syndication / Duplicate Detection (A - A0)": 0.0,
+    "Full Joint Pipeline Cascade (A -> E)": 0.8913
+  },
+  "cascading_failure_traces": [
+    {
+      "gold_event_id": "ev_nipah",
+      "entity": "Telangana",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "negative",
+      "pred_entities_C": "negative",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "neutral",
+      "merged_foreign_events": [],
+      "num_gold_articles": 4,
+      "sample_text": "तेलंगाना में निपाह वायरस से हड़कंप, 2 लोगों की मौत, दूषित ताड़ी है इस संक्रमण की वजह? Nipah Virus News: तेलंगाना के जगतियाल जिले में निपाह व"
+    },
+    {
+      "gold_event_id": "ev_nipah",
+      "entity": "Revanth Reddy",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "negative",
+      "pred_entities_C": "missing_fn",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "missing_fn",
+      "merged_foreign_events": [],
+      "num_gold_articles": 4,
+      "sample_text": "तेलंगाना में निपाह वायरस से हड़कंप, 2 लोगों की मौत, दूषित ताड़ी है इस संक्रमण की वजह? Nipah Virus News: तेलंगाना के जगतियाल जिले में निपाह व"
+    },
+    {
+      "gold_event_id": "ev_weather_dec",
+      "entity": "Monsoon and Rainfall",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "negative",
+      "pred_entities_C": "negative",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "neutral",
+      "merged_foreign_events": [],
+      "num_gold_articles": 4,
+      "sample_text": "कल का मौसम 9 दिसंबर: पहाड़ों पर बर्फबारी रुकी भी नहीं, एक और पश्चिमी विक्षोभ की दस्‍तक, 5 डिग्री तक लुढकेगा पार Kal Ka Mausam 9 December: एक"
+    },
+    {
+      "gold_event_id": "ev_akhilesh_rammandir",
+      "entity": "Samajwadi Party",
+      "gold_consensus": "mixed",
+      "oracle_A": "mixed",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "mixed",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "neutral",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "मुलायम की 1990 वाली विरासत से 2027 के PDA तक, अखिलेश यादव ने क्यों चुनी राम मंदिर की चौखट? समझें 8 सियासी वजहें akhilesh yadav ram mandir vi"
+    },
+    {
+      "gold_event_id": "ev_akhilesh_rammandir",
+      "entity": "Akhilesh Yadav",
+      "gold_consensus": "mixed",
+      "oracle_A": "mixed",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "missing_fn",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "missing_fn",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "मुलायम की 1990 वाली विरासत से 2027 के PDA तक, अखिलेश यादव ने क्यों चुनी राम मंदिर की चौखट? समझें 8 सियासी वजहें akhilesh yadav ram mandir vi"
+    },
+    {
+      "gold_event_id": "ev_vande_bharat",
+      "entity": "Indian Railways",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "neutral",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "वंदे भारत एक्सप्रेस में अब खाना लेना जरूरी नहीं, रेलवे ने क्यों पलटा अपना फैसला? IRCTC की क्या दलील Vande Bharat Catering Policy: वंदे भारत "
+    },
+    {
+      "gold_event_id": "ev_vande_bharat",
+      "entity": "IRCTC",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "missing_fn",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "missing_fn",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "वंदे भारत एक्सप्रेस में अब खाना लेना जरूरी नहीं, रेलवे ने क्यों पलटा अपना फैसला? IRCTC की क्या दलील Vande Bharat Catering Policy: वंदे भारत "
+    },
+    {
+      "gold_event_id": "ev_cyber_raid",
+      "entity": "Amit Shah",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "missing_fn",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "missing_fn",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "साइबर अपराध पर बड़ा वार: 8 राज्यों में छापेमारी, 49 गिरफ्तार; अमित शाह ने लोगों को किया सतर्क केंद्रीय गृह मंत्री अमित शाह ने बताया कि भारती"
+    },
+    {
+      "gold_event_id": "ev_cyber_raid",
+      "entity": "India",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "neutral",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "neutral",
+      "merged_foreign_events": [],
+      "num_gold_articles": 3,
+      "sample_text": "साइबर अपराध पर बड़ा वार: 8 राज्यों में छापेमारी, 49 गिरफ्तार; अमित शाह ने लोगों को किया सतर्क केंद्रीय गृह मंत्री अमित शाह ने बताया कि भारती"
+    },
+    {
+      "gold_event_id": "ev_karnataka_anticonv",
+      "entity": "Bharatiya Janata Party",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "negative",
+      "pred_entities_C": "negative",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_fcra_jpc",
+        "ev_india_bloc_dec"
+      ],
+      "num_gold_articles": 3,
+      "sample_text": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2022 में बीजेपी सरकार में बने धर्मांतरण व"
+    },
+    {
+      "gold_event_id": "ev_karnataka_anticonv",
+      "entity": "Indian National Congress",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_fcra_jpc",
+        "ev_india_bloc_dec"
+      ],
+      "num_gold_articles": 3,
+      "sample_text": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2022 में बीजेपी सरकार में बने धर्मांतरण व"
+    },
+    {
+      "gold_event_id": "ev_ews_sc",
+      "entity": "Supreme Court of India",
+      "gold_consensus": "neutral",
+      "oracle_A": "neutral",
+      "pred_clusters_B": "neutral",
+      "pred_entities_C": "neutral",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [],
+      "num_gold_articles": 2,
+      "sample_text": "EWS का 10 फीसदी आरक्षण जनरल कैटेगरी से ही देना होगा, SC/ST या OBC कोटे से नहीं: सुप्रीम कोर्ट Supreme Court on EWS Reservation: सुप्रीम कोर्"
+    },
+    {
+      "gold_event_id": "ev_india_canada_trade",
+      "entity": "Narendra Modi",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "missing_fn",
+      "pred_impact_D": "positive",
+      "full_pred_E": "missing_fn",
+      "merged_foreign_events": [],
+      "num_gold_articles": 2,
+      "sample_text": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा India-Canada Trade Deal : प्रधानमंत्री नरें"
+    },
+    {
+      "gold_event_id": "ev_bihar_expressway",
+      "entity": "Bihar",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "neutral",
+      "full_pred_E": "positive",
+      "merged_foreign_events": [
+        "ev_fcra_jpc",
+        "ev_india_bloc_dec",
+        "ev_karnataka_anticonv"
+      ],
+      "num_gold_articles": 2,
+      "sample_text": "Bihar के 13 जिलों को जोड़ेगा 36016 करोड़ का Greenfield Expressway, रोजगार को मिलेगा बढ़ावा पथ निर्माण विभाग के सचिव पंकज कुमार पाल की अध्यक्"
+    },
+    {
+      "gold_event_id": "ev_rbi_ai",
+      "entity": "Reserve Bank of India",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "negative",
+      "full_pred_E": "negative",
+      "merged_foreign_events": [],
+      "num_gold_articles": 2,
+      "sample_text": "बैंकिंग और वित्तीय सेक्टर में एआई उपयोग की अनिश्चितता खत्म, आरबीआई ने जारी किए दिशानिर्देश - Jagran बैंकिंग और वित्तीय सेक्टर में एआई उपयोग "
+    },
+    {
+      "gold_event_id": "ev_rbi_ai",
+      "entity": "Banking Sector",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "negative",
+      "full_pred_E": "negative",
+      "merged_foreign_events": [],
+      "num_gold_articles": 2,
+      "sample_text": "बैंकिंग और वित्तीय सेक्टर में एआई उपयोग की अनिश्चितता खत्म, आरबीआई ने जारी किए दिशानिर्देश - Jagran बैंकिंग और वित्तीय सेक्टर में एआई उपयोग "
+    },
+    {
+      "gold_event_id": "ev_fcra_jpc",
+      "entity": "DMK",
+      "gold_consensus": "neutral",
+      "oracle_A": "neutral",
+      "pred_clusters_B": "neutral",
+      "pred_entities_C": "neutral",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_india_bloc_dec",
+        "ev_karnataka_anticonv"
+      ],
+      "num_gold_articles": 1,
+      "sample_text": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से जुड़े &lsquo;फॉरेन कॉन्ट्रिब्यूशन (रेगु"
+    },
+    {
+      "gold_event_id": "ev_fcra_jpc",
+      "entity": "Indian National Congress",
+      "gold_consensus": "positive",
+      "oracle_A": "positive",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "positive",
+      "pred_impact_D": "mixed",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_india_bloc_dec",
+        "ev_karnataka_anticonv"
+      ],
+      "num_gold_articles": 1,
+      "sample_text": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से जुड़े &lsquo;फॉरेन कॉन्ट्रिब्यूशन (रेगु"
+    },
+    {
+      "gold_event_id": "ev_india_bloc_dec",
+      "entity": "INDIA Bloc",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "negative",
+      "pred_entities_C": "negative",
+      "pred_impact_D": "positive",
+      "full_pred_E": "positive",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_fcra_jpc",
+        "ev_karnataka_anticonv"
+      ],
+      "num_gold_articles": 1,
+      "sample_text": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधेयक पर राष्ट्रीय जनता दल और राष्ट्रवादी क"
+    },
+    {
+      "gold_event_id": "ev_india_bloc_dec",
+      "entity": "Indian National Congress",
+      "gold_consensus": "negative",
+      "oracle_A": "negative",
+      "pred_clusters_B": "positive",
+      "pred_entities_C": "negative",
+      "pred_impact_D": "positive",
+      "full_pred_E": "mixed",
+      "merged_foreign_events": [
+        "ev_bihar_expressway",
+        "ev_fcra_jpc",
+        "ev_karnataka_anticonv"
+      ],
+      "num_gold_articles": 1,
+      "sample_text": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधेयक पर राष्ट्रीय जनता दल और राष्ट्रवादी क"
+    }
+  ],
+  "plots": [
+    "research\\results\\error_propagation_conditions.png",
+    "research\\results\\error_propagation_attribution.png"
+  ]
+}

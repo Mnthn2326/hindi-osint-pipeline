@@ -16,6 +16,7 @@ from email.message import EmailMessage
 from typing import Any, Dict, List, Optional
 
 import requests
+from sqlalchemy import and_, or_
 
 from consensus.aggregate import (
     DEFAULT_TRUST,
@@ -34,7 +35,7 @@ from db.models import (
     SessionLocal,
     SourceProfile,
 )
-from ingestion.common import extract_outlet
+from ingestion.common import extract_outlet, normalize_outlet_identity
 
 logger = logging.getLogger(__name__)
 
@@ -121,17 +122,34 @@ def collect_active_alerts(db, threshold: Optional[float] = None) -> List[Dict[st
     all_rows = (
         db.query(EventEntityImpact, Event, RawPost.published_at)
         .join(Event, Event.event_id == EventEntityImpact.event_id)
-        .outerjoin(RawPost, EventEntityImpact.source_id == RawPost.source_id)
+        .outerjoin(
+            RawPost,
+            or_(
+                and_(
+                    EventEntityImpact.post_id.is_not(None),
+                    EventEntityImpact.post_id == RawPost.post_id,
+                ),
+                and_(
+                    EventEntityImpact.post_id.is_(None),
+                    EventEntityImpact.source_id == RawPost.source_id,
+                ),
+            ),
+        )
         .all()
     )
 
     by_entity_event: Dict[int, Dict[int, List[Any]]] = defaultdict(lambda: defaultdict(list))
     event_ts_map: Dict[int, Any] = {}
+    seen_alert_impacts = set()
     for imp, ev, pub_at in all_rows:
         ts = pub_at or ev.created_at
-        by_entity_event[imp.entity_id][ev.event_id].append(imp)
         if ev.event_id not in event_ts_map or ts < event_ts_map[ev.event_id]:
             event_ts_map[ev.event_id] = ts
+        akey = (imp.entity_id, ev.event_id, getattr(imp, "post_id", None) or imp.source_id)
+        if akey in seen_alert_impacts:
+            continue
+        seen_alert_impacts.add(akey)
+        by_entity_event[imp.entity_id][ev.event_id].append(imp)
 
     all_consensus = db.query(EventEntityConsensus).all()
     consensus_by_event: Dict[int, List[Any]] = defaultdict(list)
@@ -156,7 +174,7 @@ def collect_active_alerts(db, threshold: Optional[float] = None) -> List[Dict[st
             confs = [imp.confidence if imp.confidence is not None else 0.5 for imp in imps]
             weights = []
             for imp in imps:
-                outlet = extract_outlet(imp.source_id)
+                outlet = getattr(imp, "outlet", None) or normalize_outlet_identity(imp.source_id)
                 prof = profile_map.get(outlet)
                 trust = prof.trust_score if prof else DEFAULT_TRUST
                 status = prof.status if prof else "watchlist"

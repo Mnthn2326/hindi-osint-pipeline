@@ -72,6 +72,7 @@ class RawPost(Base):
 
     post_id: int = Column(Integer, primary_key=True, autoincrement=True)
     source_id: str = Column(String, nullable=False, index=True)
+    outlet: Optional[str] = Column(String, nullable=True, index=True)
     source_type: str = Column(String, nullable=False, index=True)
     raw_text: str = Column(Text, nullable=False)
     cleaned_text: Optional[str] = Column(Text, nullable=True)
@@ -174,10 +175,20 @@ class EventEntityImpact(Base):
         primary_key=True,
     )
     source_id: str = Column(String, primary_key=True)
+    post_id: Optional[int] = Column(
+        Integer,
+        ForeignKey("raw_posts.post_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    outlet: Optional[str] = Column(String, nullable=True, index=True)
     impact_label: ImpactLabel = Column(
         Enum(ImpactLabel, name="impact_label_enum"), nullable=False
     )
     confidence: float = Column(Float, nullable=True)
+    sentiment_score: Optional[float] = Column(Float, nullable=True)
+    evidence_sentence: Optional[str] = Column(Text, nullable=True)
+    context_mode: Optional[str] = Column(String, nullable=True)
 
     event = relationship("Event", back_populates="impacts")
     entity = relationship("Entity", back_populates="impacts")

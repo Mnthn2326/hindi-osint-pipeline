@@ -1,0 +1,844 @@
+{
+  "experiment_name": "hindi_news_event_clustering_benchmark",
+  "seed": 42,
+  "dataset": {
+    "total_articles": 74,
+    "total_gold_events": 25,
+    "dev_articles": 28,
+    "dev_events": 10,
+    "test_articles": 46,
+    "test_events": 15
+  },
+  "tuned_hyperparameters_on_dev": {
+    "tfidf__agglomerative_threshold": 0.85,
+    "tfidf__incremental_threshold": 0.2
+  },
+  "skipped_encoders": {
+    "hindi_sbert": "l3cube-pune/hindi-sentence-bert-nli: huggingface-hub>=0.19.3,<1.0 is required for a normal functioning of this module, but found huggingface-hub==1.33.0.\nTry: `pip install transformers -U` or `pip install -e '.[dev]'` if you're working with git main",
+    "multilingual_sbert": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2: huggingface-hub>=0.19.3,<1.0 is required for a normal functioning of this module, but found huggingface-hub==1.33.0.\nTry: `pip install transformers -U` or `pip install -e '.[dev]'` if you're working with git main"
+  },
+  "test_results": {
+    "tfidf__umap_hdbscan": {
+      "ari": 0.5039,
+      "nmi": 0.767,
+      "bcubed_precision": 0.5142,
+      "bcubed_recall": 1.0,
+      "bcubed_f1": 0.6792,
+      "purity": 0.6304,
+      "false_merges": 145,
+      "false_splits": 0,
+      "false_merge_rate": 0.1544,
+      "false_split_rate": 0.0,
+      "num_pred_clusters": 5,
+      "num_gold_clusters": 15
+    },
+    "tfidf__agglomerative_unbounded": {
+      "ari": 0.7543,
+      "nmi": 0.9036,
+      "bcubed_precision": 0.8202,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.8622,
+      "purity": 0.8696,
+      "false_merges": 31,
+      "false_splits": 15,
+      "false_merge_rate": 0.033,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 12,
+      "num_gold_clusters": 15
+    },
+    "tfidf__agglomerative_adaptive": {
+      "ari": 0.7543,
+      "nmi": 0.9036,
+      "bcubed_precision": 0.8202,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.8622,
+      "purity": 0.8696,
+      "false_merges": 31,
+      "false_splits": 15,
+      "false_merge_rate": 0.033,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 12,
+      "num_gold_clusters": 15
+    },
+    "tfidf__incremental_repo_0.78": {
+      "ari": 0.0,
+      "nmi": 0.7731,
+      "bcubed_precision": 1.0,
+      "bcubed_recall": 0.3261,
+      "bcubed_f1": 0.4918,
+      "purity": 1.0,
+      "false_merges": 0,
+      "false_splits": 96,
+      "false_merge_rate": 0.0,
+      "false_split_rate": 1.0,
+      "num_pred_clusters": 46,
+      "num_gold_clusters": 15
+    },
+    "tfidf__incremental_unbounded": {
+      "ari": 0.8635,
+      "nmi": 0.9427,
+      "bcubed_precision": 0.9174,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.913,
+      "purity": 0.9348,
+      "false_merges": 8,
+      "false_splits": 15,
+      "false_merge_rate": 0.0085,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 14,
+      "num_gold_clusters": 15
+    },
+    "tfidf__incremental_fixed_72h": {
+      "ari": 0.8635,
+      "nmi": 0.9427,
+      "bcubed_precision": 0.9174,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.913,
+      "purity": 0.9348,
+      "false_merges": 8,
+      "false_splits": 15,
+      "false_merge_rate": 0.0085,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 14,
+      "num_gold_clusters": 15
+    },
+    "tfidf__incremental_fixed_168h": {
+      "ari": 0.8635,
+      "nmi": 0.9427,
+      "bcubed_precision": 0.9174,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.913,
+      "purity": 0.9348,
+      "false_merges": 8,
+      "false_splits": 15,
+      "false_merge_rate": 0.0085,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 14,
+      "num_gold_clusters": 15
+    },
+    "tfidf__incremental_adaptive": {
+      "ari": 0.8635,
+      "nmi": 0.9427,
+      "bcubed_precision": 0.9174,
+      "bcubed_recall": 0.9087,
+      "bcubed_f1": 0.913,
+      "purity": 0.9348,
+      "false_merges": 8,
+      "false_splits": 15,
+      "false_merge_rate": 0.0085,
+      "false_split_rate": 0.1562,
+      "num_pred_clusters": 14,
+      "num_gold_clusters": 15
+    }
+  },
+  "temporal_ablation_full_gold": {
+    "unbounded": {
+      "ari": 0.9022,
+      "nmi": 0.9638,
+      "bcubed_precision": 0.9189,
+      "bcubed_recall": 0.9432,
+      "bcubed_f1": 0.9309,
+      "purity": 0.9324,
+      "false_merges": 10,
+      "false_splits": 15,
+      "false_merge_rate": 0.0039,
+      "false_split_rate": 0.1095,
+      "num_pred_clusters": 22,
+      "num_gold_clusters": 25,
+      "recurring_check": {
+        "evaluated_recurring_pairs": 3,
+        "false_recurring_merges": 0,
+        "details": {
+          "delimitation_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              3
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "india_bloc_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              2
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "supreme_court_oct_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              1
+            ],
+            "preds_b": [
+              13
+            ]
+          }
+        }
+      }
+    },
+    "fixed_72h": {
+      "ari": 0.9022,
+      "nmi": 0.9638,
+      "bcubed_precision": 0.9189,
+      "bcubed_recall": 0.9432,
+      "bcubed_f1": 0.9309,
+      "purity": 0.9324,
+      "false_merges": 10,
+      "false_splits": 15,
+      "false_merge_rate": 0.0039,
+      "false_split_rate": 0.1095,
+      "num_pred_clusters": 22,
+      "num_gold_clusters": 25,
+      "recurring_check": {
+        "evaluated_recurring_pairs": 3,
+        "false_recurring_merges": 0,
+        "details": {
+          "delimitation_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              3
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "india_bloc_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              2
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "supreme_court_oct_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              1
+            ],
+            "preds_b": [
+              13
+            ]
+          }
+        }
+      }
+    },
+    "fixed_168h": {
+      "ari": 0.9022,
+      "nmi": 0.9638,
+      "bcubed_precision": 0.9189,
+      "bcubed_recall": 0.9432,
+      "bcubed_f1": 0.9309,
+      "purity": 0.9324,
+      "false_merges": 10,
+      "false_splits": 15,
+      "false_merge_rate": 0.0039,
+      "false_split_rate": 0.1095,
+      "num_pred_clusters": 22,
+      "num_gold_clusters": 25,
+      "recurring_check": {
+        "evaluated_recurring_pairs": 3,
+        "false_recurring_merges": 0,
+        "details": {
+          "delimitation_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              3
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "india_bloc_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              2
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "supreme_court_oct_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              1
+            ],
+            "preds_b": [
+              13
+            ]
+          }
+        }
+      }
+    },
+    "adaptive": {
+      "ari": 0.9022,
+      "nmi": 0.9638,
+      "bcubed_precision": 0.9189,
+      "bcubed_recall": 0.9432,
+      "bcubed_f1": 0.9309,
+      "purity": 0.9324,
+      "false_merges": 10,
+      "false_splits": 15,
+      "false_merge_rate": 0.0039,
+      "false_split_rate": 0.1095,
+      "num_pred_clusters": 22,
+      "num_gold_clusters": 25,
+      "recurring_check": {
+        "evaluated_recurring_pairs": 3,
+        "false_recurring_merges": 0,
+        "details": {
+          "delimitation_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              3
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "india_bloc_nov_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              2
+            ],
+            "preds_b": [
+              10
+            ]
+          },
+          "supreme_court_oct_vs_dec": {
+            "merged_falsely": false,
+            "preds_a": [
+              1
+            ],
+            "preds_b": [
+              13
+            ]
+          }
+        }
+      }
+    }
+  },
+  "best_method": "tfidf__incremental_unbounded",
+  "event_size_analysis_best_method": {
+    "singleton (1)": {
+      "num_articles": 9,
+      "bcubed_precision": 0.5833,
+      "bcubed_recall": 1.0,
+      "bcubed_f1": 0.7368
+    },
+    "small (2-3)": {
+      "num_articles": 20,
+      "bcubed_precision": 0.925,
+      "bcubed_recall": 1.0,
+      "bcubed_f1": 0.961
+    },
+    "medium (4-5)": {
+      "num_articles": 21,
+      "bcubed_precision": 1.0,
+      "bcubed_recall": 0.8857,
+      "bcubed_f1": 0.9394
+    },
+    "large (6+)": {
+      "num_articles": 24,
+      "bcubed_precision": 0.9688,
+      "bcubed_recall": 0.925,
+      "bcubed_f1": 0.9464
+    }
+  },
+  "error_analysis": {
+    "tfidf__agglomerative_unbounded": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "news18.com",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "भारत-कनाडा फ्री ट्रेड डील पर बन सकती है बात भारत और कनाडा के बीच फ्री ट्रेड समझौते को लेकर बातचीत जा"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "news18.com",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "भारत-कनाडा फ्री ट्रेड डील पर बन सकती है बात भारत और कनाडा के बीच फ्री ट्रेड समझौते को लेकर बातचीत जा"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "bbc.com",
+          "outlet_b": "news18.com",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    },
+    "tfidf__agglomerative_adaptive": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "news18.com",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "भारत-कनाडा फ्री ट्रेड डील पर बन सकती है बात भारत और कनाडा के बीच फ्री ट्रेड समझौते को लेकर बातचीत जा"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "news18.com",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "भारत-कनाडा फ्री ट्रेड डील पर बन सकती है बात भारत और कनाडा के बीच फ्री ट्रेड समझौते को लेकर बातचीत जा"
+        },
+        {
+          "event_a": "ev_modi_tour",
+          "event_b": "ev_india_canada_trade",
+          "outlet_a": "bbc.com",
+          "outlet_b": "news18.com",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "India-Canada Trade Deal : 9 लाख करोड़ की शर्त पर होगी ट्रेड डील, कनाडा से मिल सकता है बड़ा तोहफा Ind"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    },
+    "tfidf__incremental_unbounded": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "abplive.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "abplive.com",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक में धर्मांतरण विरोधी कानून होगा खत्म! विधानसभा में बिल पेश, BJP हमलावर कर्नाटक की कांग्रेस स",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    },
+    "tfidf__incremental_fixed_72h": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "abplive.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "abplive.com",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक में धर्मांतरण विरोधी कानून होगा खत्म! विधानसभा में बिल पेश, BJP हमलावर कर्नाटक की कांग्रेस स",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    },
+    "tfidf__incremental_fixed_168h": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "abplive.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "abplive.com",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक में धर्मांतरण विरोधी कानून होगा खत्म! विधानसभा में बिल पेश, BJP हमलावर कर्नाटक की कांग्रेस स",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    },
+    "tfidf__incremental_adaptive": {
+      "false_merge_examples": [
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "कर्नाटक विधानसभा से पास हुआ धर्मांतरण विरोधी कानून रद्द करने वाला बिल कर्नाटक की कांग्रेस सरकार ने 2",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "abplive.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_india_bloc_dec",
+          "outlet_a": "prabhasakshi.com",
+          "outlet_b": "prabhasakshi.com",
+          "text_a": "Karnataka Assembly में भारी हंगामे के बीच Anti-Conversion Law निरस्त करने का बिल पारित कर्नाटक विधान",
+          "text_b": "INDIA bloc में केवल मजबूत वैचारिक दलों की जरूरत, CWC बैठक में बोली Congress कांग्रेस ने परिसीमन विधे"
+        },
+        {
+          "event_a": "ev_karnataka_anticonv",
+          "event_b": "ev_fcra_jpc",
+          "outlet_a": "abplive.com",
+          "outlet_b": "abplive.com",
+          "text_a": "कर्नाटक में धर्मांतरण विरोधी कानून होगा खत्म! विधानसभा में बिल पेश, BJP हमलावर कर्नाटक की कांग्रेस स",
+          "text_b": "FCRA बिल पर JPC मीटिंग की इनसाइड स्टोरी: DMK सांसद ने लिखा पत्र, कांग्रेस-सपा भी सहमत विदेशी चंदे से"
+        }
+      ],
+      "false_split_examples": [
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "धमकियों के बीच PM मोदी जाएंगे कनाडा; विदेश मंत्रालय ने कहा- मेजबान देश को उठानी होगी सुरक्षा की जिम्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "4 देश, 8 दिन और 27 यूरोपीय नेताओं से महामंथन: आज से शुरू हो रहा PM मोदी का सबसे बड़ा कूटनीतिक मिशन P",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "bbc.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम मोदी की टोरंटो रैली में कनाडा के प्रधानमंत्री मार्क कार्नी नहीं होंगे शामिल प्रधानमंत्री नरेंद्",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "news18.com",
+          "outlet_b": "aajtak.in",
+          "text_a": "PM मोदी 4 देशों की यात्रा पर रवाना, बोले- भारत की रणनीतिक और आर्थिक साझेदारी होगी मजबूत PM Modi News",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        },
+        {
+          "gold_event": "ev_modi_tour",
+          "outlet_a": "aajtak.in",
+          "outlet_b": "aajtak.in",
+          "text_a": "पीएम नरेंद्र मोदी का विदेश दौरा और जी20 सम्मेलन प्रधानमंत्री नरेंद्र मोदी अपनी विदेश यात्रा के दौरान",
+          "text_b": "Black & White with Anjana Om Kashyap LIVE: Pm Modi Foreign Tour | India | Pakistan | Russia | Israel"
+        }
+      ]
+    }
+  },
+  "plots": [
+    "research\\results\\clustering_metrics_comparison.png",
+    "research\\results\\clustering_temporal_ablation.png",
+    "research\\results\\clustering_event_size_analysis.png"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "manifest_version": "1.0",
+  "collected_at": "2026-12-10T18:45:28+00:00",
+  "process_only": true,
+  "gdelt_timespan": "14d",
+  "gdelt_maxrecords": 150,
+  "include_youtube": false,
+  "include_reddit": false,
+  "rejected_synthetic_or_invalid": 0,
+  "raw_total_records": 656,
+  "split_sizes": {
+    "train": 435,
+    "dev": 79,
+    "test": 79
+  },
+  "quality_gates": {
+    "overall_status": "COMPLETE",
+    "target_articles_range": [
+      500,
+      1000
+    ],
+    "actual_kept_articles": 593,
+    "article_target_met": true,
+    "target_multi_article_events_range": [
+      50,
+      100
+    ],
+    "actual_total_candidate_events": 479,
+    "actual_multi_article_events": 85,
+    "actual_multi_outlet_events": 31,
+    "event_target_met": true,
+    "provenance_complete": true,
+    "timestamp_coverage": 0.9983
+  }
+}

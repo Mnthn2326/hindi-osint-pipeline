@@ -1,0 +1,41 @@
+{
+  "experiment_name": "entity_level_impact_classification_benchmark",
+  "seed": 42,
+  "gold_dataset_path": "research_dataset/annotations/impact_4class_gold.jsonl",
+  "classes": ["positive", "negative", "neutral", "mixed"],
+  "slices": [
+    "hindi",
+    "code_mixed",
+    "multi_entity",
+    "negation",
+    "sarcasm",
+    "ambiguous_context",
+    "long_article"
+  ],
+  "nli": {
+    "model_name": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+    "hi_labels_3class": ["सकारात्मक", "नकारात्मक", "तटस्थ"],
+    "hi_labels_4class": ["सकारात्मक", "नकारात्मक", "तटस्थ", "मिश्रित"],
+    "en_labels_4class": ["positive", "negative", "neutral", "mixed"],
+    "hi_template": "इस घटना का {entity} पर {} प्रभाव है।",
+    "en_template": "This event has a {} impact on {entity}."
+  },
+  "lexicon_rule": {
+    "dev_mixed_min_polarity_grid": [0.4, 0.75, 1.0],
+    "dev_mixed_balance_ratio_grid": [0.3, 0.45, 0.6],
+    "dev_neutral_margin_grid": [0.3, 0.5]
+  },
+  "supervised_tfidf_logreg": {
+    "analyzer": "char_wb",
+    "ngram_range": [3, 5],
+    "dev_C_grid": [0.25, 0.5, 1.0, 2.0, 4.0]
+  },
+  "supervised_multilingual_encoder": {
+    "model_name": "xlm-roberta-base",
+    "min_labeled_train_examples": 100
+  },
+  "few_shot_llm": {
+    "model_name": "prompt_few_shot_llm",
+    "exemplar_ids_from_train": ["tr_08", "tr_04", "tr_09", "tr_21"]
+  }
+}

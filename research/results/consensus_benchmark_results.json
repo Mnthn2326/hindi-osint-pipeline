@@ -1,0 +1,613 @@
+{
+  "experiment_name": "sacred_consensus_vs_truth_discovery_baselines",
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "real_curated_num_events": 24,
+  "real_curated_results": {
+    "majority_voting": {
+      "accuracy": 0.8333,
+      "macro_f1": 0.6597,
+      "cohen_kappa": 0.7467,
+      "signed_mae": 0.2706,
+      "ece": 0.2153,
+      "brier_score": 0.261,
+      "stress_subset_accuracy": 0.8333,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "confidence_weighted": {
+      "accuracy": 0.8333,
+      "macro_f1": 0.6597,
+      "cohen_kappa": 0.7467,
+      "signed_mae": 0.3112,
+      "ece": 0.2655,
+      "brier_score": 0.3364,
+      "stress_subset_accuracy": 0.8333,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "dawid_skene": {
+      "accuracy": 0.7083,
+      "macro_f1": 0.4435,
+      "cohen_kappa": 0.4799,
+      "signed_mae": 0.362,
+      "ece": 0.2403,
+      "brier_score": 0.5386,
+      "stress_subset_accuracy": 0.7083,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "truthfinder": {
+      "accuracy": 0.8333,
+      "macro_f1": 0.6558,
+      "cohen_kappa": 0.7513,
+      "signed_mae": 0.5123,
+      "ece": 0.4641,
+      "brier_score": 0.6551,
+      "stress_subset_accuracy": 0.8333,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "crh": {
+      "accuracy": 0.9167,
+      "macro_f1": 0.7083,
+      "cohen_kappa": 0.871,
+      "signed_mae": 0.0991,
+      "ece": 0.1563,
+      "brier_score": 0.2549,
+      "stress_subset_accuracy": 0.9167,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "sacred_consensus_v1": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "cohen_kappa": 1.0,
+      "signed_mae": 0.1239,
+      "ece": 0.3282,
+      "brier_score": 0.2259,
+      "stress_subset_accuracy": 1.0,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    },
+    "sacred_consensus_v2": {
+      "accuracy": 0.9167,
+      "macro_f1": 0.7173,
+      "cohen_kappa": 0.8685,
+      "signed_mae": 0.2035,
+      "ece": 0.2848,
+      "brier_score": 0.2712,
+      "stress_subset_accuracy": 0.9167,
+      "post_recovery_accuracy": null,
+      "minority_quarantined": null
+    }
+  },
+  "regime_results": {
+    "syndicated_duplication": {
+      "majority_voting": {
+        "accuracy_mean": 0.265,
+        "accuracy_std": 0.02,
+        "macro_f1_mean": 0.2615,
+        "kappa_mean": -0.1056,
+        "signed_mae_mean": 0.7544,
+        "ece_mean": 0.5226,
+        "brier_mean": 0.7866,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.265,
+        "accuracy_std": 0.02,
+        "macro_f1_mean": 0.2615,
+        "kappa_mean": -0.1056,
+        "signed_mae_mean": 0.7528,
+        "ece_mean": 0.4713,
+        "brier_mean": 0.7678,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.26,
+        "accuracy_std": 0.0255,
+        "macro_f1_mean": 0.2575,
+        "kappa_mean": -0.1126,
+        "signed_mae_mean": 1.1226,
+        "ece_mean": 0.7373,
+        "brier_mean": 1.4766,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.265,
+        "accuracy_std": 0.02,
+        "macro_f1_mean": 0.2615,
+        "kappa_mean": -0.1056,
+        "signed_mae_mean": 0.6455,
+        "ece_mean": 0.1577,
+        "brier_mean": 0.6565,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.26,
+        "accuracy_std": 0.0255,
+        "macro_f1_mean": 0.2575,
+        "kappa_mean": -0.1126,
+        "signed_mae_mean": 0.9964,
+        "ece_mean": 0.6077,
+        "brier_mean": 1.2512,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.815,
+        "accuracy_std": 0.0583,
+        "macro_f1_mean": 0.815,
+        "kappa_mean": 0.72,
+        "signed_mae_mean": 0.297,
+        "ece_mean": 0.2446,
+        "brier_mean": 0.4381,
+        "stress_acc_mean": 0.8578,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.805,
+        "accuracy_std": 0.0367,
+        "macro_f1_mean": 0.8188,
+        "kappa_mean": 0.7098,
+        "signed_mae_mean": 0.3872,
+        "ece_mean": 0.1769,
+        "brier_mean": 0.3506,
+        "stress_acc_mean": 0.8304,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      }
+    },
+    "correlated_faction": {
+      "majority_voting": {
+        "accuracy_mean": 0.46,
+        "accuracy_std": 0.0718,
+        "macro_f1_mean": 0.4567,
+        "kappa_mean": 0.1636,
+        "signed_mae_mean": 0.6474,
+        "ece_mean": 0.2181,
+        "brier_mean": 0.5346,
+        "stress_acc_mean": 0.09,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.46,
+        "accuracy_std": 0.0718,
+        "macro_f1_mean": 0.4567,
+        "kappa_mean": 0.1636,
+        "signed_mae_mean": 0.6539,
+        "ece_mean": 0.1529,
+        "brier_mean": 0.5504,
+        "stress_acc_mean": 0.09,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.295,
+        "accuracy_std": 0.066,
+        "macro_f1_mean": 0.3205,
+        "kappa_mean": -0.0712,
+        "signed_mae_mean": 1.1686,
+        "ece_mean": 0.6739,
+        "brier_mean": 1.3453,
+        "stress_acc_mean": 0.2226,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.43,
+        "accuracy_std": 0.0748,
+        "macro_f1_mean": 0.4282,
+        "kappa_mean": 0.1192,
+        "signed_mae_mean": 0.6025,
+        "ece_mean": 0.1308,
+        "brier_mean": 0.628,
+        "stress_acc_mean": 0.06,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.33,
+        "accuracy_std": 0.064,
+        "macro_f1_mean": 0.3094,
+        "kappa_mean": -0.0207,
+        "signed_mae_mean": 0.7286,
+        "ece_mean": 0.3508,
+        "brier_mean": 0.9629,
+        "stress_acc_mean": 0.0307,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.53,
+        "accuracy_std": 0.3184,
+        "macro_f1_mean": 0.5571,
+        "kappa_mean": 0.3282,
+        "signed_mae_mean": 0.6195,
+        "ece_mean": 0.5057,
+        "brier_mean": 0.9456,
+        "stress_acc_mean": 0.4959,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.405,
+        "accuracy_std": 0.0857,
+        "macro_f1_mean": 0.4699,
+        "kappa_mean": 0.1923,
+        "signed_mae_mean": 0.6312,
+        "ece_mean": 0.2192,
+        "brier_mean": 0.6482,
+        "stress_acc_mean": 0.1239,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      }
+    },
+    "truthful_minority": {
+      "majority_voting": {
+        "accuracy_mean": 0.52,
+        "accuracy_std": 0.0914,
+        "macro_f1_mean": 0.5325,
+        "kappa_mean": 0.2628,
+        "signed_mae_mean": 0.6548,
+        "ece_mean": 0.2896,
+        "brier_mean": 0.6467,
+        "stress_acc_mean": 0.0795,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.52,
+        "accuracy_std": 0.0828,
+        "macro_f1_mean": 0.5339,
+        "kappa_mean": 0.265,
+        "signed_mae_mean": 0.6258,
+        "ece_mean": 0.1374,
+        "brier_mean": 0.5459,
+        "stress_acc_mean": 0.0795,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.435,
+        "accuracy_std": 0.1347,
+        "macro_f1_mean": 0.4566,
+        "kappa_mean": 0.151,
+        "signed_mae_mean": 0.9204,
+        "ece_mean": 0.5306,
+        "brier_mean": 1.0751,
+        "stress_acc_mean": 0.0373,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.465,
+        "accuracy_std": 0.086,
+        "macro_f1_mean": 0.4753,
+        "kappa_mean": 0.1823,
+        "signed_mae_mean": 0.5949,
+        "ece_mean": 0.1514,
+        "brier_mean": 0.6408,
+        "stress_acc_mean": 0.0317,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.315,
+        "accuracy_std": 0.102,
+        "macro_f1_mean": 0.2934,
+        "kappa_mean": -0.0591,
+        "signed_mae_mean": 0.7518,
+        "ece_mean": 0.3555,
+        "brier_mean": 0.9471,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.385,
+        "accuracy_std": 0.1079,
+        "macro_f1_mean": 0.4127,
+        "kappa_mean": 0.104,
+        "signed_mae_mean": 0.7642,
+        "ece_mean": 0.3614,
+        "brier_mean": 1.0412,
+        "stress_acc_mean": 0.0789,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": 0.6
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.385,
+        "accuracy_std": 0.0957,
+        "macro_f1_mean": 0.4173,
+        "kappa_mean": 0.0943,
+        "signed_mae_mean": 0.6968,
+        "ece_mean": 0.2347,
+        "brier_mean": 0.6929,
+        "stress_acc_mean": 0.0386,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": 0.2
+      }
+    },
+    "adversarial_sensationalist": {
+      "majority_voting": {
+        "accuracy_mean": 0.62,
+        "accuracy_std": 0.043,
+        "macro_f1_mean": 0.6318,
+        "kappa_mean": 0.4301,
+        "signed_mae_mean": 0.6532,
+        "ece_mean": 0.2915,
+        "brier_mean": 0.4204,
+        "stress_acc_mean": 0.62,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.19,
+        "accuracy_std": 0.0406,
+        "macro_f1_mean": 0.1973,
+        "kappa_mean": -0.2062,
+        "signed_mae_mean": 0.7436,
+        "ece_mean": 0.3623,
+        "brier_mean": 0.6269,
+        "stress_acc_mean": 0.18,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.755,
+        "accuracy_std": 0.2699,
+        "macro_f1_mean": 0.7144,
+        "kappa_mean": 0.6253,
+        "signed_mae_mean": 0.4908,
+        "ece_mean": 0.2409,
+        "brier_mean": 0.4754,
+        "stress_acc_mean": 0.76,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.86,
+        "accuracy_std": 0.0339,
+        "macro_f1_mean": 0.8588,
+        "kappa_mean": 0.7871,
+        "signed_mae_mean": 0.5514,
+        "ece_mean": 0.496,
+        "brier_mean": 0.617,
+        "stress_acc_mean": 0.8467,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.775,
+        "accuracy_std": 0.1405,
+        "macro_f1_mean": 0.779,
+        "kappa_mean": 0.6676,
+        "signed_mae_mean": 0.35,
+        "ece_mean": 0.2289,
+        "brier_mean": 0.3885,
+        "stress_acc_mean": 0.78,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.95,
+        "accuracy_std": 0.0316,
+        "macro_f1_mean": 0.956,
+        "kappa_mean": 0.9249,
+        "signed_mae_mean": 0.1936,
+        "ece_mean": 0.3404,
+        "brier_mean": 0.3234,
+        "stress_acc_mean": 0.9467,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.665,
+        "accuracy_std": 0.1538,
+        "macro_f1_mean": 0.7264,
+        "kappa_mean": 0.5529,
+        "signed_mae_mean": 0.4437,
+        "ece_mean": 0.1512,
+        "brier_mean": 0.4751,
+        "stress_acc_mean": 0.74,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      }
+    },
+    "sudden_corruption_recovery": {
+      "majority_voting": {
+        "accuracy_mean": 0.955,
+        "accuracy_std": 0.0187,
+        "macro_f1_mean": 0.95,
+        "kappa_mean": 0.9303,
+        "signed_mae_mean": 0.1845,
+        "ece_mean": 0.1079,
+        "brier_mean": 0.1082,
+        "stress_acc_mean": 0.82,
+        "post_recovery_acc_mean": 1.0,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.955,
+        "accuracy_std": 0.0187,
+        "macro_f1_mean": 0.95,
+        "kappa_mean": 0.9303,
+        "signed_mae_mean": 0.2299,
+        "ece_mean": 0.2423,
+        "brier_mean": 0.1792,
+        "stress_acc_mean": 0.82,
+        "post_recovery_acc_mean": 1.0,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.975,
+        "accuracy_std": 0.0274,
+        "macro_f1_mean": 0.9735,
+        "kappa_mean": 0.9614,
+        "signed_mae_mean": 0.1184,
+        "ece_mean": 0.0319,
+        "brier_mean": 0.0523,
+        "stress_acc_mean": 0.94,
+        "post_recovery_acc_mean": 0.9733,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.975,
+        "accuracy_std": 0.0274,
+        "macro_f1_mean": 0.9745,
+        "kappa_mean": 0.9614,
+        "signed_mae_mean": 0.4834,
+        "ece_mean": 0.5857,
+        "brier_mean": 0.5613,
+        "stress_acc_mean": 0.94,
+        "post_recovery_acc_mean": 0.9733,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.9,
+        "accuracy_std": 0.0316,
+        "macro_f1_mean": 0.8957,
+        "kappa_mean": 0.8466,
+        "signed_mae_mean": 0.1321,
+        "ece_mean": 0.1788,
+        "brier_mean": 0.1611,
+        "stress_acc_mean": 0.8,
+        "post_recovery_acc_mean": 0.9066,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.925,
+        "accuracy_std": 0.0524,
+        "macro_f1_mean": 0.9545,
+        "kappa_mean": 0.889,
+        "signed_mae_mean": 0.1677,
+        "ece_mean": 0.3027,
+        "brier_mean": 0.3688,
+        "stress_acc_mean": 0.8,
+        "post_recovery_acc_mean": 0.9467,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.94,
+        "accuracy_std": 0.0374,
+        "macro_f1_mean": 0.9509,
+        "kappa_mean": 0.909,
+        "signed_mae_mean": 0.2198,
+        "ece_mean": 0.2527,
+        "brier_mean": 0.2029,
+        "stress_acc_mean": 0.86,
+        "post_recovery_acc_mean": 0.96,
+        "minority_false_quarantine_rate": null
+      }
+    },
+    "genuine_mixed_disagreement": {
+      "majority_voting": {
+        "accuracy_mean": 0.615,
+        "accuracy_std": 0.0122,
+        "macro_f1_mean": 0.5917,
+        "kappa_mean": 0.5074,
+        "signed_mae_mean": 0.1083,
+        "ece_mean": 0.2113,
+        "brier_mean": 0.614,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "confidence_weighted": {
+        "accuracy_mean": 0.615,
+        "accuracy_std": 0.0122,
+        "macro_f1_mean": 0.5917,
+        "kappa_mean": 0.5074,
+        "signed_mae_mean": 0.1428,
+        "ece_mean": 0.2755,
+        "brier_mean": 0.6222,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "dawid_skene": {
+        "accuracy_mean": 0.585,
+        "accuracy_std": 0.0339,
+        "macro_f1_mean": 0.5972,
+        "kappa_mean": 0.4642,
+        "signed_mae_mean": 0.4865,
+        "ece_mean": 0.4053,
+        "brier_mean": 0.8168,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "truthfinder": {
+        "accuracy_mean": 0.61,
+        "accuracy_std": 0.02,
+        "macro_f1_mean": 0.622,
+        "kappa_mean": 0.4959,
+        "signed_mae_mean": 0.3359,
+        "ece_mean": 0.2357,
+        "brier_mean": 0.8482,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "crh": {
+        "accuracy_mean": 0.57,
+        "accuracy_std": 0.0367,
+        "macro_f1_mean": 0.5763,
+        "kappa_mean": 0.4458,
+        "signed_mae_mean": 0.2799,
+        "ece_mean": 0.2543,
+        "brier_mean": 0.6866,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v1": {
+        "accuracy_mean": 0.57,
+        "accuracy_std": 0.01,
+        "macro_f1_mean": 0.5776,
+        "kappa_mean": 0.4428,
+        "signed_mae_mean": 0.1632,
+        "ece_mean": 0.1477,
+        "brier_mean": 0.4909,
+        "stress_acc_mean": 0.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      },
+      "sacred_consensus_v2": {
+        "accuracy_mean": 0.975,
+        "accuracy_std": 0.0158,
+        "macro_f1_mean": 0.9725,
+        "kappa_mean": 0.9653,
+        "signed_mae_mean": 0.1508,
+        "ece_mean": 0.3269,
+        "brier_mean": 0.2215,
+        "stress_acc_mean": 1.0,
+        "post_recovery_acc_mean": null,
+        "minority_false_quarantine_rate": null
+      }
+    }
+  },
+  "plots": [
+    "research\\results\\consensus_overall_comparison.png",
+    "research\\results\\consensus_regime_heatmap.png",
+    "research\\results\\consensus_minority_and_robustness.png"
+  ]
+}

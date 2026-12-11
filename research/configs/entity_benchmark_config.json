@@ -1,0 +1,25 @@
+{
+  "experiment_name": "hindi_news_entity_extraction_resolution_benchmark",
+  "seed": 42,
+  "gold_dataset_path": "research_dataset/annotations/entity_benchmark_gold.jsonl",
+  "entity_dict_path": "entities/entity_dict.json",
+  "models": {
+    "indicner": {
+      "model_name": "ai4bharat/IndicNER",
+      "aggregation_strategy": "simple"
+    },
+    "hindi_roberta_ner": {
+      "model_name": "mirfan899/hindi-roberta-ner",
+      "aggregation_strategy": "simple"
+    }
+  },
+  "slices": [
+    "ambiguous_alias",
+    "short_entity",
+    "hindi_transliteration",
+    "code_mixed",
+    "oov_unseen",
+    "canonical_mismatch_hazard"
+  ],
+  "normalized_entity_types": ["PER", "ORG", "LOC", "DOMAIN"]
+}

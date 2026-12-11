@@ -1,0 +1,81 @@
+{
+  "policy_version": "1.0",
+  "default_redistribution_mode": "reference_and_snippet",
+  "sources": {
+    "pib.gov.in": {
+      "category": "official_government",
+      "redistribution_mode": "public_domain_reference_and_summary",
+      "allow_full_text_fetch": false
+    },
+    "rbi.org.in": {
+      "category": "official_central_bank",
+      "redistribution_mode": "public_domain_reference_and_summary",
+      "allow_full_text_fetch": false
+    },
+    "bbc.com": {
+      "category": "international_broadcaster",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "amarujala.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "news18.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "aajtak.in": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "ndtv.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "abplive.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "jagran.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "livehindustan.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "navbharattimes.indiatimes.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "zeenews.india.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "indiatv.in": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "patrika.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    },
+    "prabhasakshi.com": {
+      "category": "commercial_news",
+      "redistribution_mode": "reference_and_snippet",
+      "allow_full_text_fetch": false
+    }
+  }
+}

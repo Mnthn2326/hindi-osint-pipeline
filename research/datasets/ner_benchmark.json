@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ner_01",
+    "text": "आरबीआई ने रेपो दर को 6.50 प्रतिशत पर स्थिर रखा, बैंकिंग सेक्टर में राहत।",
+    "gt_entities": ["Reserve Bank of India", "Repo Rate", "Banking Sector"],
+    "ner_spans": [{"word": "आरबीआई", "entity_group": "ORG"}]
+  },
+  {
+    "id": "ner_02",
+    "text": "आप कैसे हैं? आज मौसम सामान्य है और it is a calm day for us.",
+    "gt_entities": [],
+    "ner_spans": []
+  },
+  {
+    "id": "ner_03",
+    "text": "आप पार्टी के नेता ने दिल्ली विधानसभा चुनाव की रणनीति पर चर्चा की।",
+    "gt_entities": ["Aam Aadmi Party", "Delhi"],
+    "ner_spans": [
+      {"word": "आप पार्टी", "entity_group": "ORG"},
+      {"word": "दिल्ली", "entity_group": "LOC"}
+    ]
+  },
+  {
+    "id": "ner_04",
+    "text": "US economy slowdown worried IT Sector exporters while UP government announced relief.",
+    "gt_entities": ["United States", "IT Sector", "Exporters", "Uttar Pradesh"],
+    "ner_spans": [
+      {"word": "US", "entity_group": "LOC"},
+      {"word": "UP", "entity_group": "LOC"}
+    ]
+  },
+  {
+    "id": "ner_05",
+    "text": "भारतीय स्टेट बैंक और भारतीय रेल ने डिजिटल भुगतान के लिए समझौता किया।",
+    "gt_entities": ["State Bank of India", "Indian Railways"],
+    "ner_spans": [
+      {"word": "भारतीय स्टेट बैंक", "entity_group": "ORG"},
+      {"word": "भारतीय रेल", "entity_group": "ORG"}
+    ]
+  },
+  {
+    "id": "ner_06",
+    "text": "खुदरा महंगाई घटने से निफ्टी 50 और खुदरा निवेशकों का उत्साह बढ़ा।",
+    "gt_entities": ["CPI Inflation", "Nifty 50", "Retail Investors"],
+    "ner_spans": []
+  },
+  {
+    "id": "ner_07",
+    "text": "सेबी ने अडानी ग्रुप और पेटीएम से जुड़े मामलों की समीक्षा की।",
+    "gt_entities": ["SEBI", "Adani Group", "Paytm"],
+    "ner_spans": [
+      {"word": "सेबी", "entity_group": "ORG"},
+      {"word": "अडानी ग्रुप", "entity_group": "ORG"},
+      {"word": "पेटीएम", "entity_group": "ORG"}
+    ]
+  },
+  {
+    "id": "ner_08",
+    "text": "बच्चों को रात में जल्दी सोना चाहिए और डॉक्टर से दवा पूछकर लेनी चाहिए।",
+    "gt_entities": [],
+    "ner_spans": []
+  },
+  {
+    "id": "ner_09",
+    "text": "अंतरराष्ट्रीय बाजार में सोना की कीमत बढ़ी जबकि कच्चा तेल महंगा होने से विमानन क्षेत्र पर दबाव पड़ा।",
+    "gt_entities": ["Gold", "Crude Oil", "Aviation Sector"],
+    "ner_spans": []
+  },
+  {
+    "id": "ner_10",
+    "text": "इसरो ने श्रीहरिकोटा से उपग्रह प्रक्षेपण कर भारत की अंतरिक्ष क्षमता बढ़ाई।",
+    "gt_entities": ["ISRO", "India"],
+    "ner_spans": [
+      {"word": "इसरो", "entity_group": "ORG"},
+      {"word": "श्रीहरिकोटा", "entity_group": "LOC"},
+      {"word": "भारत", "entity_group": "LOC"}
+    ]
+  }
+]
